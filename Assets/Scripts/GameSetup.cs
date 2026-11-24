@@ -5,12 +5,13 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Character creation (its own scene). One player at a time:
-// 0. Type a name (in the middle of the screen, no card yet).
 // 1. Pick a species from the portraits (hover = full colour; click = its description and a confirm).
-// 2. The character card appears on the left with that species. Pick a primary element
+// 2. Type a name, then 3. an age (in the middle of the screen, no card yet).
+// 4. The character card appears on the left with that species. Pick a primary element
 //    (its token comes when the game starts and the first main story card is dealt).
-// 3. Pick a background (its starting items / 负伤 are given).
-// 4. Pick a class and get its weapon cards; the first one is equipped automatically.
+// 5. Pick a background (its starting items / 负伤 are given).
+// 6. Pick a class and get its weapon cards; the first one is equipped automatically.
+// 上一步 (next to 随机角色) goes back one step within the current player; a finished player can't be changed.
 // The 随机角色 button (bottom right) makes the current player at random instead.
 // All text follows the language setting, and switches right away when it changes.
 // When every player is done, the choices go to Party and the game scene loads.
@@ -155,124 +156,223 @@ public class GameSetup : MonoBehaviour
         detailText.text = "";
     }
 
+    // The steps of making one player. 上一步 (next to 随机角色) goes back one step within this player;
+    // once a player is finished, the next one starts and the finished one can't be changed.
+    const int StepSpecies = 0, StepName = 1, StepAge = 2, StepElement = 3, StepBackground = 4, StepClass = 5;
+
     IEnumerator CreatePlayer()
     {
         var player = displayCard;
         ResetPlayer();
-
-        // 1. Species first.
-        yield return ChooseSpecies(player);
-
-        // 2. The player's name (left empty: keeps the default).
-        int number = currentPlayer + 1;
-        yield return Choose(() => L.T("setup.enterName"), () => new List<string> { L.T("setup.ok") },
-            i => PlainButton, i => "", () => new[] { L.T("setup.defaultName", number) }, false);
-        player.playerName = lastInputs.Length > 0 && !string.IsNullOrWhiteSpace(lastInputs[0])
-            ? lastInputs[0].Trim() : L.T("setup.defaultName", number);
-        nameEntered = true;
-
-        // 0b. Age (any whole number; 占卜 works out the birth year from it).
-        string ageKey = "setup.enterAge";
-        while (true)
+        var tokens = new List<Element>();
+        int step = StepSpecies;
+        while (step <= StepClass)
         {
-            yield return Choose(() => L.T(ageKey, player.playerName), () => new List<string> { L.T("setup.ok") },
-                i => PlainButton, i => "", () => new[] { L.T("setup.age") });
-            if (int.TryParse(lastInputs.Length > 0 ? lastInputs[0] : "", out int age) && age >= 0 && age < System.DateTime.Today.Year)
+            goBack = false;
+            bool stay = false;   // 上一步 inside a step's follow-up screen: back to the start of this step.
+            ShowBackButton(step > StepSpecies);
+            UndoFrom(step);
+            int number = currentPlayer + 1;
+            switch (step)
             {
-                currentAge = age;
-                break;
-            }
-            ageKey = "setup.badAge";
-        }
+                case StepSpecies:
+                    // 1. Species first.
+                    ShowCard(false);
+                    yield return ChooseSpecies(player);
+                    break;
 
-        player.Refresh();
-        ShowCard(true);
+                case StepName:
+                    // 2. The player's name (left empty: keeps the default).
+                    ShowCard(false);
+                    yield return Choose(() => L.T("setup.enterName"), () => new List<string> { L.T("setup.ok") },
+                        i => PlainButton, i => "", () => new[] { L.T("setup.defaultName", number) }, false);
+                    if (goBack) break;
+                    player.playerName = lastInputs.Length > 0 && !string.IsNullOrWhiteSpace(lastInputs[0])
+                        ? lastInputs[0].Trim() : L.T("setup.defaultName", number);
+                    nameEntered = true;
+                    break;
 
-        // 2. Primary element.
-        var elements = (Element[])System.Enum.GetValues(typeof(Element));
-        int divineIndex = 6, randomIndex = 7;   // 5 elements, an empty cell, then 占卜 and 随机 on their own row.
-        System.Func<List<string>> elementLabels = () =>
-        {
-            var labels = new List<string>();
-            foreach (var e in elements) labels.Add(L.ElementName(e));
-            labels.Add(null);
-            labels.Add(L.T("setup.divine"));
-            labels.Add(L.T("setup.random"));
-            return labels;
-        };
-        Element primary = elements[0];
-        string resultKey = null;
-        bool decided = false;
-        while (!decided)
-        {
-            yield return Choose(() => L.T("setup.chooseElement", player.playerName), elementLabels,
-                i => i < elements.Length ? ElementToken.ColorFor(elements[i]) : PlainButton,
-                i => i == divineIndex ? L.T("setup.divineHint") : i == randomIndex ? L.T("setup.randomHint") : "",
-                intro: () => L.T("setup.elementIntro"));
-            if (picked < elements.Length)
-            {
-                primary = elements[picked];
-                decided = true;
-            }
-            else if (picked == randomIndex)
-            {
-                primary = elements[Random.Range(0, elements.Length)];
-                resultKey = "setup.randomResult";
-                decided = true;
-            }
-            else
-            {
-                // 占卜: ask for the birth date until it is a real date, or go back.
-                string promptKey = "setup.birthPrompt";
-                while (true)
-                {
-                    yield return Choose(() => L.T(promptKey, player.playerName), () => new List<string> { L.T("setup.ok"), L.T("setup.back") },
-                        i => PlainButton, i => "", () => new[] { L.T("setup.month"), L.T("setup.day") });
-                    if (picked == 1) break;
-                    if (Divination.TryParseWithAge(currentAge, lastInputs[0], lastInputs[1], System.DateTime.Today, out var birth))
+                case StepAge:
+                    // 3. Age (any whole number; 占卜 works out the birth year from it).
+                    ShowCard(false);
+                    string ageKey = "setup.enterAge";
+                    while (true)
                     {
-                        primary = Divination.DayMaster(birth);
-                        resultKey = "setup.divineResult";
-                        decided = true;
-                        break;
+                        yield return Choose(() => L.T(ageKey, player.playerName), () => new List<string> { L.T("setup.ok") },
+                            i => PlainButton, i => "", () => new[] { L.T("setup.age") });
+                        if (goBack) break;
+                        if (int.TryParse(lastInputs.Length > 0 ? lastInputs[0] : "", out int age) && age >= 0 && age < System.DateTime.Today.Year)
+                        {
+                            currentAge = age;
+                            break;
+                        }
+                        ageKey = "setup.badAge";
                     }
-                    promptKey = "setup.badDate";
+                    break;
+
+                case StepElement:
+                {
+                    // 4. Primary element.
+                    player.Refresh();
+                    ShowCard(true);
+                    var elements = (Element[])System.Enum.GetValues(typeof(Element));
+                    int divineIndex = 6, randomIndex = 7;   // 5 elements, an empty cell, then 占卜 and 随机 on their own row.
+                    System.Func<List<string>> elementLabels = () =>
+                    {
+                        var labels = new List<string>();
+                        foreach (var e in elements) labels.Add(L.ElementName(e));
+                        labels.Add(null);
+                        labels.Add(L.T("setup.divine"));
+                        labels.Add(L.T("setup.random"));
+                        return labels;
+                    };
+                    Element primary = elements[0];
+                    string resultKey = null;
+                    bool decided = false;
+                    while (!decided && !goBack)
+                    {
+                        yield return Choose(() => L.T("setup.chooseElement", player.playerName), elementLabels,
+                            i => i < elements.Length ? ElementToken.ColorFor(elements[i]) : PlainButton,
+                            i => i == divineIndex ? L.T("setup.divineHint") : i == randomIndex ? L.T("setup.randomHint") : "",
+                            intro: () => L.T("setup.elementIntro"));
+                        if (goBack) break;
+                        if (picked < elements.Length)
+                        {
+                            primary = elements[picked];
+                            decided = true;
+                        }
+                        else if (picked == randomIndex)
+                        {
+                            primary = elements[Random.Range(0, elements.Length)];
+                            resultKey = "setup.randomResult";
+                            decided = true;
+                        }
+                        else
+                        {
+                            // 占卜: ask for the birth date until it is a real date, or go back.
+                            string promptKey = "setup.birthPrompt";
+                            while (true)
+                            {
+                                yield return Choose(() => L.T(promptKey, player.playerName), () => new List<string> { L.T("setup.ok"), L.T("setup.back") },
+                                    i => PlainButton, i => "", () => new[] { L.T("setup.month"), L.T("setup.day") });
+                                if (goBack) { goBack = false; break; }   // 上一步 here: back to the element list.
+                                if (picked == 1) break;
+                                if (Divination.TryParseWithAge(currentAge, lastInputs[0], lastInputs[1], System.DateTime.Today, out var birth))
+                                {
+                                    primary = Divination.DayMaster(birth);
+                                    resultKey = "setup.divineResult";
+                                    decided = true;
+                                    break;
+                                }
+                                promptKey = "setup.badDate";
+                            }
+                        }
+                    }
+                    if (goBack) break;
+                    if (resultKey != null)
+                    {
+                        // Two empty rows for the token, then 继续 under it.
+                        bigToken = ShowBigToken(primary);
+                        yield return Choose(() => L.T(resultKey, player.playerName, L.ElementName(primary)),
+                            () => new List<string> { null, null, null, null, null, null, L.T("setup.continue") }, i => PlainButton, i => "");
+                        Destroy(bigToken);
+                        if (goBack) { stay = true; break; }
+                    }
+                    tokens = GivePrimary(player, primary);
+                    break;
+                }
+
+                case StepBackground:
+                    // 5. Background (its starting items / 负伤 are given).
+                    ShowCard(true);
+                    yield return Choose(() => L.T("setup.chooseBackground", player.playerName), BackgroundLabels,
+                        i => PlainButton, i => backgrounds[i].Description);
+                    if (goBack) break;
+                    player.background = backgrounds[picked];
+                    player.Refresh();
+                    yield return GiveBackgroundStart(player, player.background, false);
+                    if (goBack) stay = true;   // From the "获得…" screens: pick the background again.
+                    break;
+
+                case StepClass:
+                {
+                    // 6. Class, and its weapon cards. The class's weapon is equipped for the player
+                    // (the first one they can equip); no extra step.
+                    ShowCard(true);
+                    yield return Choose(() => L.T("setup.chooseClass", player.playerName), ClassLabels,
+                        i => PlainButton, i => classes[i].Description + "\n\n" + L.T("setup.weapons", WeaponNames(classes[i])));
+                    if (goBack) break;
+                    var slots = GiveClass(player, classes[picked]);
+                    foreach (var slot in slots)
+                        if (slot >= 0 && slot < player.items.Count && player.CanEquip(player.items[slot]))
+                        {
+                            player.ToggleEquip(slot);
+                            break;
+                        }
+                    player.Refresh();
+                    break;
                 }
             }
-        }
-        if (resultKey != null)
-        {
-            // Two empty rows for the token, then 继续 under it.
-            bigToken = ShowBigToken(primary);
-            yield return Choose(() => L.T(resultKey, player.playerName, L.ElementName(primary)),
-                () => new List<string> { null, null, null, null, null, null, L.T("setup.continue") }, i => PlainButton, i => "");
-            Destroy(bigToken);
-        }
-        var tokens = GivePrimary(player, primary);
-
-        // 3. Background.
-        yield return Choose(() => L.T("setup.chooseBackground", player.playerName), BackgroundLabels,
-            i => PlainButton, i => backgrounds[i].Description);
-        player.background = backgrounds[picked];
-        player.Refresh();
-        yield return GiveBackgroundStart(player, player.background, false);
-
-        // 4. Class, and its weapon cards.
-        yield return Choose(() => L.T("setup.chooseClass", player.playerName), ClassLabels,
-            i => PlainButton, i => classes[i].Description + "\n\n" + L.T("setup.weapons", WeaponNames(classes[i])));
-        var chosen = classes[picked];
-        var slots = GiveClass(player, chosen);
-
-        // 5. The class's weapon is equipped for the player (the first one they can equip); no extra step.
-        foreach (var slot in slots)
-            if (slot >= 0 && slot < player.items.Count && player.CanEquip(player.items[slot]))
+            if (goBack)
             {
-                player.ToggleEquip(slot);
-                break;
+                ClearStepUI();
+                if (!stay) step--;
             }
-        player.Refresh();
-
+            else step++;
+        }
+        ShowBackButton(false);
         SavePlayer(tokens);
+    }
+
+    // Takes back what this player got from `step` on, so that step can be done again.
+    void UndoFrom(int step)
+    {
+        var player = displayCard;
+        if (step <= StepBackground)
+        {
+            // Background and class: their cards (pile cards go back to the pile), 负伤, equipment.
+            foreach (var item in takenThisPlayer)
+            {
+                pile.Add(item);
+                Party.takenFromPile.Remove(item);
+            }
+            takenThisPlayer.Clear();
+            player.items.Clear();
+            player.EnsureSlots();
+            player.equippedSlot = -1;
+            player.injuries.Clear();
+            player.background = null;
+            player.characterClass = null;
+        }
+        if (step <= StepElement) player.elementChosen = false;
+        player.Refresh();
+    }
+
+    bool goBack;          // 上一步 was clicked: the step on screen ends and the one before it starts again.
+    Button backButton;    // 上一步, next to 随机角色 (made from that button).
+
+    void ShowBackButton(bool show)
+    {
+        if (!backButton && randomCharacterButton)
+        {
+            // Same look as 随机角色, just to its left (the bottom left corner has 设置).
+            backButton = Instantiate(randomCharacterButton, randomCharacterButton.transform.parent);
+            backButton.name = "BackButton";
+            var src = (RectTransform)randomCharacterButton.transform;
+            var rt = (RectTransform)backButton.transform;
+            rt.anchoredPosition = src.anchoredPosition - new Vector2(src.rect.width + 24f, 0f);
+            backButton.onClick.RemoveAllListeners();
+            backButton.onClick.AddListener(() => { if (!playerDone) goBack = true; });
+            var label = backButton.GetComponentInChildren<Text>();
+            if (label)
+            {
+                var loc = label.GetComponent<LocalizedText>();
+                if (!loc) loc = label.gameObject.AddComponent<LocalizedText>();
+                loc.key = "setup.prevStep";
+                loc.Apply();
+            }
+        }
+        if (backButton) backButton.gameObject.SetActive(show);
     }
 
     // 随机角色: the rest of this player is picked at random, then shown with 继续.
@@ -300,6 +400,8 @@ public class GameSetup : MonoBehaviour
     {
         if (playerDone) return;
         if (playerRoutine != null) StopCoroutine(playerRoutine);
+        ShowBackButton(false);
+        goBack = false;
         if (!nameEntered) displayCard.playerName = L.T("setup.defaultName", currentPlayer + 1);
         playerRoutine = StartCoroutine(RandomPlayer());
     }
@@ -555,7 +657,7 @@ public class GameSetup : MonoBehaviour
             };
         }
         int seen = languageVersion;
-        while (picked < 0)
+        while (picked < 0 && !goBack)
         {
             if (seen != languageVersion)
             {
@@ -668,6 +770,7 @@ public class GameSetup : MonoBehaviour
                 },
                 () => new List<string> { L.T("setup.continue") }, i => PlainButton, i => "");
             ShowWeapons(null);
+            if (goBack) yield break;
         }
         if (bg.startInjury)
         {
