@@ -383,6 +383,14 @@ public class GameSetup : MonoBehaviour
         var option = speciesOptions[Random.Range(0, speciesOptions.Count)];
         player.species = option.species;
         player.portrait = option.portrait;
+        // A name typed earlier stays; otherwise a name of that species (see SpeciesNames), not one already in the party.
+        if (!nameEntered)
+        {
+            var taken = new List<string>();
+            foreach (var p in Party.players) taken.Add(p.name);
+            string name = SpeciesNames.Pick(option.species, taken);
+            if (name != null) player.playerName = name;
+        }
         ShowCard(true);   // Tokens need the card active to be placed.
         var elements = (Element[])System.Enum.GetValues(typeof(Element));
         var tokens = GivePrimary(player, elements[Random.Range(0, elements.Length)]);
