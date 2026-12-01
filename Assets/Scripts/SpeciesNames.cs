@@ -80,6 +80,48 @@ public static class SpeciesNames
                 },
             }
         },
+        { Species.Taoyi, new[]
+            {
+                new[]   // 体型1 (male)
+                {
+                    new[] { "墨岩", "Moyan" },
+                    new[] { "铁山", "Tieshan" },
+                    new[] { "恒山", "Hengshan" },
+                    new[] { "守心", "Shouxin" },
+                    new[] { "石磊", "Shilei" },
+                    new[] { "岳明", "Yueming" },
+                    new[] { "古岩", "Guyan" },
+                    new[] { "苍山", "Cangshan" },
+                    new[] { "定元", "Dingyuan" },
+                    new[] { "赤岩", "Chiyan" },
+                    new[] { "坚石", "Jianshi" },
+                    new[] { "石虎", "Shihu" },
+                    new[] { "昆山", "Kunshan" },
+                    new[] { "戒生", "Jiesheng" },
+                    new[] { "厚土", "Houtu" },
+                    new[] { "山岳", "Shanyue" },
+                },
+                new[]   // 体型2 (female)
+                {
+                    new[] { "石兰", "Shilan" },
+                    new[] { "丹宁", "Danning" },
+                    new[] { "素禾", "Suhe" },
+                    new[] { "山岚", "Shanlan" },
+                    new[] { "玉岩", "Yuyan" },
+                    new[] { "安禾", "Anhe" },
+                    new[] { "南石", "Nanshi" },
+                    new[] { "静山", "Jingshan" },
+                    new[] { "素心", "Suxin" },
+                    new[] { "岩玉", "Yanyu" },
+                    new[] { "木兰", "Mulan" },
+                    new[] { "苦莲", "Kulian" },
+                    new[] { "青禾", "Qinghe" },
+                    new[] { "宁玉", "Ningyu" },
+                    new[] { "丹岩", "Danyan" },
+                    new[] { "沉香", "Chenxiang" },
+                },
+            }
+        },
     };
 
     // A random name of this species and body type in the current language that isn't in `taken`; null if there is none.
