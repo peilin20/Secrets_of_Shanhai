@@ -364,14 +364,12 @@ public class SocialPanel : MonoBehaviour
         if (choice >= options.Count) { busy = false; ShowFieldButtons(); yield break; }
         var element = options[choice];
 
+        // How many: typed in (a row of buttons gets too long once players have many tokens).
         int have = CombatPanel.Count(p, element);
-        labels = new List<LocString>();
-        colors = new List<Color>();
-        for (int i = 1; i <= have; i++) { labels.Add(L.Live(() => L.T("social.bet", i))); colors.Add(ElementToken.ColorFor(element)); }
-        labels.Add(L.Live(() => L.T("common.cancel"))); colors.Add(Tan);
-        yield return Choose(L.Live(() => L.T("social.askBet", p.playerName, L.ElementName(element))), labels, colors);
-        if (choice >= have) { busy = false; ShowFieldButtons(); yield break; }
-        int bet = choice + 1;
+        yield return ChooseNumber(L.Live(() => L.T("social.askBet", p.playerName, L.ElementName(element), have)),
+            L.Live(() => L.T("social.badBet", p.playerName, L.ElementName(element), have)), have, ElementToken.ColorFor(element));
+        if (choice <= 0) { busy = false; ShowFieldButtons(); yield break; }
+        int bet = choice;
         if (!speakers.Contains(p)) speakers.Add(p);
         var deck = InjuryDeck.Find();
         if (deck) deck.WentOnStage(p, round);
@@ -860,6 +858,77 @@ public class SocialPanel : MonoBehaviour
         }
         while (choice < 0) yield return null;
         choiceRow.gameObject.SetActive(false);
+    }
+
+    // A number box (1…max) with 下注 and 取消 where the speak button sits; waits for one of them.
+    // `choice` ends up as the number, or 0 for 取消. A number out of range shows `bad` (in place of `hint`) and asks again.
+    IEnumerator ChooseNumber(LocString hint, LocString bad, int max, Color color)
+    {
+        if (!choiceRow) choiceRow = MakeRow("ChoiceRow");
+        HideFieldButtons();
+        CombatPanel.Clear(choiceRow);
+        choiceRow.gameObject.SetActive(true);
+        choiceRow.SetAsLastSibling();
+        LiveText.Set(fieldHint, hint);
+
+        var field = MakeNumberInput(choiceRow, max > 0 ? "1" : "");
+        bool ok = false, cancel = false;
+        MakeButton(choiceRow, L.Live(() => L.T("social.betButton")), color, 170f).onClick.AddListener(() => ok = true);
+        MakeButton(choiceRow, L.Live(() => L.T("common.cancel")), Tan, 170f).onClick.AddListener(() => cancel = true);
+        field.ActivateInputField();
+
+        choice = -1;
+        while (choice < 0)
+        {
+            // Enter in the box counts as 下注.
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null && field.isFocused && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)) ok = true;
+            if (cancel) { choice = 0; break; }
+            if (ok)
+            {
+                ok = false;
+                if (int.TryParse(field.text, out int n) && n >= 1 && n <= max) { choice = n; break; }
+                LiveText.Set(fieldHint, bad);
+                field.text = "";
+                field.ActivateInputField();
+            }
+            yield return null;
+        }
+        choiceRow.gameObject.SetActive(false);
+    }
+
+    // A white number box in a choice row, in the buttons' font.
+    InputField MakeNumberInput(RectTransform parent, string value)
+    {
+        var font = pickButtonTemplate.GetComponentInChildren<Text>().font;
+        var go = new GameObject("NumberInput", typeof(RectTransform), typeof(Image), typeof(InputField));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(parent, false);
+        rt.sizeDelta = new Vector2(140f, 56f);
+        go.GetComponent<Image>().color = Color.white;
+        Text MakeText(string name, Color c)
+        {
+            var t = new GameObject(name, typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+            var trt = (RectTransform)t.transform;
+            trt.SetParent(rt, false);
+            trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one;
+            trt.offsetMin = new Vector2(8f, 4f); trt.offsetMax = new Vector2(-8f, -4f);
+            t.font = font;
+            t.fontSize = 28;
+            t.alignment = TextAnchor.MiddleCenter;
+            t.color = c;
+            t.supportRichText = false;
+            return t;
+        }
+        var field = go.GetComponent<InputField>();
+        var placeholder = MakeText("Placeholder", new Color(0.5f, 0.5f, 0.5f));
+        placeholder.text = "";
+        field.placeholder = placeholder;
+        field.textComponent = MakeText("Text", Color.black);
+        field.contentType = InputField.ContentType.IntegerNumber;
+        field.characterLimit = 4;
+        field.text = value;
+        return field;
     }
 
     // The ⑤ buttons; unlike Choose, they don't block, so items stay usable.
