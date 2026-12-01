@@ -122,6 +122,56 @@ public static class SpeciesNames
                 },
             }
         },
+        { Species.Human, new[]
+            {
+                new[]   // 体型1 (male)
+                {
+                    new[] { "元朗", "Yuanlang" },
+                    new[] { "道安", "Dao'an" },
+                    new[] { "伯仁", "Boren" },
+                    new[] { "仲文", "Zhongwen" },
+                    new[] { "安国", "Anguo" },
+                    new[] { "德元", "Deyuan" },
+                    new[] { "弘毅", "Hongyi" },
+                    new[] { "子良", "Ziliang" },
+                    new[] { "延年", "Yannian" },
+                    new[] { "怀仁", "Huairen" },
+                    new[] { "季安", "Ji'an" },
+                    new[] { "元武", "Yuanwu" },
+                    new[] { "文远", "Wenyuan" },
+                    new[] { "宗明", "Zongming" },
+                    new[] { "敬之", "Jingzhi" },
+                    new[] { "道生", "Daosheng" },
+                    new[] { "长寿", "Changshou" },
+                    new[] { "伯安", "Bo'an" },
+                    new[] { "法明", "Faming" },
+                    new[] { "永宁", "Yongning" },
+                },
+                new[]   // 体型2 (female)
+                {
+                    new[] { "令仪", "Lingyi" },
+                    new[] { "惠兰", "Huilan" },
+                    new[] { "玉容", "Yurong" },
+                    new[] { "妙音", "Miaoyin" },
+                    new[] { "灵华", "Linghua" },
+                    new[] { "德音", "Deyin" },
+                    new[] { "阿鸾", "Aluan" },
+                    new[] { "元姬", "Yuanji" },
+                    new[] { "素娥", "Su'e" },
+                    new[] { "婉仪", "Wanyi" },
+                    new[] { "静容", "Jingrong" },
+                    new[] { "芳仪", "Fangyi" },
+                    new[] { "宝月", "Baoyue" },
+                    new[] { "兰英", "Lanying" },
+                    new[] { "安娘", "Anniang" },
+                    new[] { "明惠", "Minghui" },
+                    new[] { "玉真", "Yuzhen" },
+                    new[] { "令容", "Lingrong" },
+                    new[] { "文君", "Wenjun" },
+                    new[] { "阿蛮", "Aman" },
+                },
+            }
+        },
     };
 
     // A random name of this species and body type in the current language that isn't in `taken`; null if there is none.
