@@ -19,6 +19,7 @@ public class PartyLoader : MonoBehaviour
             var p = Party.players[i];
             card.playerName = p.name;
             card.species = p.species;
+            card.bodyType = p.bodyType;
             if (p.portrait) card.portrait = p.portrait;
             card.primaryElement = p.primaryElement;
             card.elementChosen = true;

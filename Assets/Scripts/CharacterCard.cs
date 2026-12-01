@@ -20,11 +20,19 @@ public enum Element
     Water
 }
 
+// 体型1 / 体型2, picked with the species. Random names follow it (体型1: the male names, 体型2: the female names).
+public enum BodyType
+{
+    Type1,
+    Type2
+}
+
 public class CharacterCard : MonoBehaviour, IPointerClickHandler
 {
     public string playerName;
     public Sprite portrait;
     public Species species;
+    public BodyType bodyType;
     public Element primaryElement;
     public BackgroundData background;
     public ClassData characterClass;

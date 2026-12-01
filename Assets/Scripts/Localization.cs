@@ -107,6 +107,8 @@ public static class L
         { "setup.defaultName",      new[] { "玩家{0}", "Player {0}" } },
         { "setup.enterName", new[] { "对山川万物充满好奇的绘图者啊，堪舆司的名册上，该写下怎样的名字？", "Mapmaker, ever curious about the mountains and rivers of the world: what name shall the Bureau of Geomancy write in its register?" } },
         { "setup.ok",               new[] { "确定", "OK" } },
+        { "setup.body1",            new[] { "体型1", "Body Type 1" } },
+        { "setup.body2",            new[] { "体型2", "Body Type 2" } },
         { "setup.prevStep",         new[] { "上一步", "Back" } },
         { "setup.back",             new[] { "返回", "Back" } },
         { "setup.continue",         new[] { "继续", "Continue" } },

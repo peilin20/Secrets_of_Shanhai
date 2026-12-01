@@ -137,6 +137,7 @@ public class GameSetup : MonoBehaviour
         player.background = null;
         player.characterClass = null;
         player.elementChosen = false;
+        player.bodyType = BodyType.Type1;
         player.Refresh();
         ClearStepUI();
         ShowCard(false);
@@ -383,12 +384,14 @@ public class GameSetup : MonoBehaviour
         var option = speciesOptions[Random.Range(0, speciesOptions.Count)];
         player.species = option.species;
         player.portrait = option.portrait;
-        // A name typed earlier stays; otherwise a name of that species (see SpeciesNames), not one already in the party.
+        player.bodyType = Random.value < 0.5f ? BodyType.Type1 : BodyType.Type2;
+        // A name typed earlier stays; otherwise a name of that species and body type (see SpeciesNames),
+        // not one already in the party.
         if (!nameEntered)
         {
             var taken = new List<string>();
             foreach (var p in Party.players) taken.Add(p.name);
-            string name = SpeciesNames.Pick(option.species, taken);
+            string name = SpeciesNames.Pick(option.species, player.bodyType, taken);
             if (name != null) player.playerName = name;
         }
         ShowCard(true);   // Tokens need the card active to be placed.
@@ -446,6 +449,7 @@ public class GameSetup : MonoBehaviour
             name = player.playerName,
             age = currentAge,
             species = player.species,
+            bodyType = player.bodyType,
             portrait = player.portrait,
             primaryElement = player.primaryElement,
             tokens = tokens,
@@ -522,6 +526,8 @@ public class GameSetup : MonoBehaviour
         page.gameObject.SetActive(true);
         page.transform.SetAsLastSibling();
 
+        var bodyButtons = BodyTypeButtons(page, player);
+
         bool confirmed = false;
         page.confirmButton.onClick.RemoveAllListeners();
         page.confirmButton.onClick.AddListener(() => confirmed = true);
@@ -566,6 +572,11 @@ public class GameSetup : MonoBehaviour
                     ? "<b>" + L.SpeciesName(speciesOptions[shown].species) + "</b>\n" + speciesOptions[shown].Description
                     : L.T("setup.speciesIntro");
             page.confirmButton.gameObject.SetActive(selected >= 0);
+            for (int b = 0; b < bodyButtons.Count; b++)
+            {
+                bodyButtons[b].GetComponent<Image>().color = (int)player.bodyType == b ? BodyPicked : PlainButton;
+                bodyButtons[b].GetComponentInChildren<Text>().text = L.T(b == 0 ? "setup.body1" : "setup.body2");
+            }
             if (selected >= 0 && page.confirmText)
                 page.confirmText.text = L.T("setup.pickSpecies", L.SpeciesName(speciesOptions[selected].species));
             yield return null;
@@ -578,6 +589,44 @@ public class GameSetup : MonoBehaviour
         detailText.text = "";
         player.species = choice.species;
         player.portrait = choice.portrait;
+    }
+
+    static readonly Color BodyPicked = new Color(0.95f, 0.75f, 0.35f);
+    List<Button> bodyButtons;
+
+    // 体型1 / 体型2 on the species page, left of the confirm button (made once, from it). Clicking one picks it.
+    List<Button> BodyTypeButtons(SpeciesPage page, CharacterCard player)
+    {
+        if (bodyButtons == null)
+        {
+            bodyButtons = new List<Button>();
+            var src = (RectTransform)page.confirmButton.transform;
+            for (int b = 0; b < 2; b++)
+            {
+                var button = Instantiate(page.confirmButton, src.parent);
+                button.name = "BodyType" + (b + 1);
+                button.gameObject.SetActive(true);
+                var rt = (RectTransform)button.transform;
+                float w = src.rect.width * 0.5f - 6f;
+                rt.sizeDelta = new Vector2(w, src.rect.height);
+                // In the confirm button's row, to its left: [体型1][体型2]  [选择…].
+                float srcCenterX = src.anchoredPosition.x + (0.5f - src.pivot.x) * src.rect.width;
+                float centerX = srcCenterX - src.rect.width * 0.5f - 24f - (1 - b) * (w + 12f) - w * 0.5f;
+                rt.anchoredPosition = new Vector2(centerX - (0.5f - rt.pivot.x) * w, src.anchoredPosition.y);
+                var label = button.GetComponentInChildren<Text>();
+                var loc = label ? label.GetComponent<LocalizedText>() : null;
+                if (loc) Destroy(loc);
+                bodyButtons.Add(button);
+            }
+        }
+        for (int b = 0; b < bodyButtons.Count; b++)
+        {
+            var type = (BodyType)b;
+            bodyButtons[b].onClick.RemoveAllListeners();
+            bodyButtons[b].onClick.AddListener(() => player.bodyType = type);
+            bodyButtons[b].gameObject.SetActive(true);
+        }
+        return bodyButtons;
     }
 
     static void Clear(Transform row, Transform keep)

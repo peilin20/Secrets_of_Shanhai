@@ -8,6 +8,7 @@ public class PlayerSetup
     public string name;
     public int age = -1;          // -1: not entered.
     public Species species;
+    public BodyType bodyType;
     public Sprite portrait;
     public Element primaryElement;
     public List<Element> tokens = new List<Element>();
