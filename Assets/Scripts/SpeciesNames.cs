@@ -38,6 +38,48 @@ public static class SpeciesNames
                 },
             }
         },
+        { Species.Baize, new[]
+            {
+                new[]   // 体型1 (male)
+                {
+                    new[] { "明德", "Mingde" },
+                    new[] { "文渊", "Wenyuan" },
+                    new[] { "天衡", "Tianheng" },
+                    new[] { "伯言", "Boyan" },
+                    new[] { "元白", "Yuanbai" },
+                    new[] { "观海", "Guanhai" },
+                    new[] { "墨言", "Moyan" },
+                    new[] { "怀真", "Huaizhen" },
+                    new[] { "文山", "Wenshan" },
+                    new[] { "景明", "Jingming" },
+                    new[] { "守一", "Shouyi" },
+                    new[] { "太初", "Taichu" },
+                    new[] { "道远", "Daoyuan" },
+                    new[] { "闻道", "Wendao" },
+                    new[] { "云台", "Yuntai" },
+                    new[] { "明玄", "Mingxuan" },
+                },
+                new[]   // 体型2 (female)
+                {
+                    new[] { "文兰", "Wenlan" },
+                    new[] { "明心", "Mingxin" },
+                    new[] { "素问", "Suwen" },
+                    new[] { "玉衡", "Yuheng" },
+                    new[] { "知微", "Zhiwei" },
+                    new[] { "兰台", "Lantai" },
+                    new[] { "清和", "Qinghe" },
+                    new[] { "月白", "Yuebai" },
+                    new[] { "天音", "Tianyin" },
+                    new[] { "若水", "Ruoshui" },
+                    new[] { "明玉", "Mingyu" },
+                    new[] { "文瑶", "Wenyao" },
+                    new[] { "宁安", "Ning'an" },
+                    new[] { "素言", "Suyan" },
+                    new[] { "星河", "Xinghe" },
+                    new[] { "观月", "Guanyue" },
+                },
+            }
+        },
     };
 
     // A random name of this species and body type in the current language that isn't in `taken`; null if there is none.
