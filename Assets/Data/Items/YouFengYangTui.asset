@@ -18,14 +18,18 @@ MonoBehaviour:
   value: 0
   hasElement: 0
   element: 0
-  image: {fileID: 0}
-  description: "\u4e0a\u573a\u65f6\u53ef\u7528\u3002\u5f53\u524d\u73a9\u5bb6\u83b7\u5f97\u989d\u5916\u56de\u5408"
+  image: {fileID: 21300000, guid: ef6229c904beb464c97d5ac04b58afb6, type: 3}
+  description: "\u4E0A\u573A\u65F6\u53EF\u7528\u3002\u5F53\u524D\u73A9\u5BB6\u83B7\u5F97\u989D\u5916\u56DE\u5408"
   effects:
-  - label: "\u6548\u679c"
-    value: "\u5728\u6218\u6597\u548c\u793e\u4ea4\u4e2d\u989d\u5916\u83b7\u5f971\u56de\u5408"
-    labelEn: "Effect"
-    valueEn: "Gain 1 extra turn in combat or a social encounter"
+  - label: "\u6548\u679C"
+    value: "\u5728\u6218\u6597\u548C\u793E\u4EA4\u4E2D\u989D\u5916\u83B7\u5F971\u56DE\u5408"
+    labelEn: Effect
+    valueEn: Gain 1 extra turn in combat or a social encounter
+  itemNameEn: Lamb Leg Confit
+  descriptionEn: Usable as the active player. The current player gets an extra turn
   copiesInPile: 0
   exclusiveTo: {fileID: 0}
-  itemNameEn: "Lamb Leg Confit"
-  descriptionEn: "Usable as the active player. The current player gets an extra turn"
+  speciesOnly: 0
+  exclusiveSpecies: 0
+  backpackSlots: 0
+  contents: []

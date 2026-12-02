@@ -12,20 +12,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ef7b434babc9e54e8da89bb78b5fd6c, type: 3}
   m_Name: SheJiaoDaoJu
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: "\u9999\u4f53\u55b7\u96fe"
+  itemName: "\u9999\u4F53\u55B7\u96FE"
   kind: 1
   mechanic: 15
   value: 0
   hasElement: 0
   element: 0
-  image: {fileID: 0}
+  image: {fileID: 21300000, guid: 605a09eb382c4bf41b2d781775d9b8fb, type: 3}
   description: 
   effects:
   - label: "\u6548\u679C"
     value: "\u7ACB\u523B\u83B7\u5F975\u597D\u611F\u5EA6"
-    labelEn: "Effect"
-    valueEn: "Gain 5 affinity at once"
+    labelEn: Effect
+    valueEn: Gain 5 affinity at once
+  itemNameEn: Body Spray
+  descriptionEn: 
   copiesInPile: 3
   exclusiveTo: {fileID: 0}
-  itemNameEn: "Body Spray"
-  descriptionEn: ""
+  speciesOnly: 0
+  exclusiveSpecies: 0
+  backpackSlots: 0
+  contents: []

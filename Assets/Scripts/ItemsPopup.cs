@@ -204,6 +204,7 @@ public class ItemsPopup : MonoBehaviour
             LiveText.Set(titleText, L.Live(() => L.T("bag.consumable", who.playerName, it.Name)));
             return;
         }
+        if (slot == owner.equippedSlot) return;   // Already equipped; there's no unequipping.
         if (!owner.ToggleEquip(slot))
         {
             var who = owner; var it = card.item; bool locked = owner.equipmentLocked;

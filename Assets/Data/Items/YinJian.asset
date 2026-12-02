@@ -18,14 +18,18 @@ MonoBehaviour:
   value: 0
   hasElement: 0
   element: 0
-  image: {fileID: 0}
+  image: {fileID: 21300000, guid: bb637a55181f2fc49adcfc60d016dbb4, type: 3}
   description: "\u6B66\u58EB\u4E13\u5C5E\uFF08\u521D\u59CB\u88C5\u5907\uFF09"
   effects:
   - label: "\u6548\u679C"
     value: "\u6D88\u8017\u89D2\u8272\u4E3B\u5C5E\u6027token1\u679A\uFF0C+1d6\u4E3B\u5C5E\u6027\u6218\u6597\u503C"
-    labelEn: "Effect"
-    valueEn: "Spend 1 primary-element token: +1d6 primary-element combat value"
+    labelEn: Effect
+    valueEn: 'Spend 1 primary-element token: +1d6 primary-element combat value'
+  itemNameEn: Silver Sword
+  descriptionEn: Warrior only (starting equipment)
   copiesInPile: 0
   exclusiveTo: {fileID: 11400000, guid: 2b5c2a799bfe32e448efcddd2de9c1f0, type: 2}
-  itemNameEn: "Silver Sword"
-  descriptionEn: "Warrior only (starting equipment)"
+  speciesOnly: 0
+  exclusiveSpecies: 0
+  backpackSlots: 0
+  contents: []

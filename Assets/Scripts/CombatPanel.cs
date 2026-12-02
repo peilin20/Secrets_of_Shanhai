@@ -162,6 +162,8 @@ public class CombatPanel : MonoBehaviour
         foreach (var p in players) p.equipmentLocked = true;
 
         BuildPickButtons();
+        itemRow.gameObject.SetActive(true);
+        HandPiles.For(itemRow).DealNext();   // The piles are dealt in from below.
         BuildItemRow();
         ShowFighter(null);
 
@@ -320,7 +322,6 @@ public class CombatPanel : MonoBehaviour
     // --- One-time items, usable by anyone at any time ---
 
     CharacterCard viewed;      // Whose backpack the bottom row shows.
-    RectTransform backpackSwitch;
 
     void ViewBackpack(CharacterCard p)
     {
@@ -328,67 +329,58 @@ public class CombatPanel : MonoBehaviour
         BuildItemRow();
     }
 
-    // The bottom row: one player's backpack. Consumables have a 使用 button (anyone can use them at any time, as
-    // before); equipment and 负伤 cards are shown so the players can see them.
+    // The bottom row: every player's backpack as a pile (see HandPiles); the open pile is fanned out.
+    // Consumables get a "出xxx" button when pulled out (anyone can use them at any time, as before);
+    // equipment and 负伤 cards are shown so the players can see them.
     void BuildItemRow()
     {
-        Clear(itemRow, itemEntryTemplate.transform);
         useButtons.Clear();
         useOwners.Clear();
         useItems.Clear();
-        if (itemDetailText) itemDetailText.text = L.T("items.hover");
+        if (itemDetailText) itemDetailText.gameObject.SetActive(false);   // The cards say what they do.
         if (!viewed || !players.Contains(viewed)) viewed = fighter ? fighter : (players.Count > 0 ? players[0] : null);
-        backpackSwitch = BackpackView.NameButtons(backpackSwitch, itemRow, pickButtonTemplate, players, viewed, ViewBackpack);
-        var p = viewed;
-        int shown = 0;
-        if (p)
-        {
-            for (int i = 0; i < p.items.Count; i++)
-            {
-                var item = p.items[i];
-                if (!item) continue;
-                bool equipment = item.kind != ItemKind.Consumable;
-                var entry = Instantiate(itemEntryTemplate, itemRow);
-                entry.gameObject.SetActive(true);
-                shown++;
-                var card = Instantiate(itemCardPrefab, entry.Find("CardHolder"));
-                card.SetItem(item);
-                card.draggable = false;
-                card.onClick = c => ShowCardZoom(c.item);
-                Place(card.transform, itemCardScale);
-                entry.Find("Owner").GetComponent<Text>().text = L.T(equipment ? (i == p.equippedSlot ? "items.equipped" : "items.equipment") : "items.consumable");
-                var player = p;
-                int slot = i;
-                // Hovering an item shows what it does, and why it can't be used right now.
-                var hover = entry.gameObject.AddComponent<SetupHover>();
-                hover.onHover = () =>
-                {
-                    if (!itemDetailText) return;
-                    string why = equipment ? null : WhyNotUsable(player, item);
-                    itemDetailText.text = L.T("items.nameDetail", item.Name, ItemSummary(item)) + (why != null ? "   " + L.T("items.cantUse", why) : "");
-                };
-                var use = entry.Find("UseButton").GetComponent<Button>();
-                if (equipment) { use.gameObject.SetActive(false); continue; }   // Equipment is used with the fight button.
-                use.onClick.AddListener(() => { if (!busy && round <= rounds && WhyNotUsable(player, item) == null) StartCoroutine(Use(player, slot, false)); });
-                useButtons.Add(use);
-                useOwners.Add(p);
-                useItems.Add(item);
-            }
-            foreach (var injury in p.injuries)
-            {
-                if (!injury) continue;
-                BackpackView.AddInjury(itemRow, itemEntryTemplate, itemCardPrefab, itemCardScale, injury, itemDetailText);
-                shown++;
-            }
-        }
-        if (shown == 0)
-        {
-            var entry = Instantiate(itemEntryTemplate, itemRow);
-            entry.gameObject.SetActive(true);
-            entry.Find("Owner").GetComponent<Text>().text = L.T("items.emptyBackpack");
-            entry.Find("UseButton").gameObject.SetActive(false);
-        }
+        BackpackView.HideLabel(itemRow);
+        HandPiles.For(itemRow).Build(players, HandOf, viewed, ViewBackpack, e => ShowCardZoom(e.item),
+                                     itemCardPrefab, itemCardScale, pickButtonTemplate, itemEntryTemplate.transform);
         RefreshInteractable();
+    }
+
+    List<HandEntry> HandOf(CharacterCard p)
+    {
+        var list = new List<HandEntry>();
+        for (int i = 0; i < p.items.Count; i++)
+        {
+            var item = p.items[i];
+            if (!item) continue;
+            bool equipment = item.kind != ItemKind.Consumable;
+            var player = p;
+            int slot = i;
+            var entry = new HandEntry { item = item };
+            if (equipment && i == p.equippedSlot)
+            {
+                // The equipped weapon: its 出 button does what the 出战 button does (only the player on stage, once a round).
+                entry.stays = true;
+                entry.canPlay = () => !busy && !finished && round <= rounds && fighter == player && !fought && StageBlock(player) == null;
+                entry.whyNot = () => fighter != player ? L.T("hand.notFighter", player.playerName)
+                                   : fought ? L.T("hand.fought") : StageBlock(player);
+                entry.play = () => StartCoroutine(Use(player, slot, true));
+            }
+            else if (equipment) entry.tag = L.T("items.equipment");   // Not equipped: can't be changed during combat.
+            else
+            {
+                entry.canPlay = () => !busy && !finished && round <= rounds && WhyNotUsable(player, item) == null;
+                entry.whyNot = () => WhyNotUsable(player, item);
+                entry.play = () => StartCoroutine(Use(player, slot, false));
+            }
+            list.Add(entry);
+        }
+        foreach (var injury in p.injuries)
+        {
+            if (!injury) continue;
+            var inj = injury;
+            list.Add(new HandEntry { injury = inj, tag = L.T("bag.injury") });
+        }
+        return list;
     }
 
     // Shows a big copy of the item card over the window; a click anywhere closes it.
@@ -399,7 +391,7 @@ public class CombatPanel : MonoBehaviour
         {
             cardZoom = new GameObject("CardZoom", typeof(RectTransform), typeof(Image), typeof(Button));
             var rt = (RectTransform)cardZoom.transform;
-            rt.SetParent(fightButton.transform.parent, false);
+            rt.SetParent(transform, false);   // The whole screen, over the piles too.
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
             rt.offsetMin = rt.offsetMax = Vector2.zero;
             var dim = cardZoom.GetComponent<Image>();
@@ -1181,6 +1173,7 @@ public class CombatPanel : MonoBehaviour
     void ShowResult(LocString title, LocString description, LocString reward, bool offerFailureGuard)
     {
         if (!resultView) return;
+        if (itemRow) itemRow.gameObject.SetActive(false);   // The piles are put away on the result screen.
         LiveText.Set(resultTitle, title);
         LiveText.Set(resultTotal, L.Live(() => L.T("combat.total", total)));
         LayoutResult(resultTotal, resultDescription, resultReward);
@@ -1281,6 +1274,7 @@ public class CombatPanel : MonoBehaviour
         if (endRoundButton) endRoundButton.interactable = open && (fought || (fighter && StageBlock(fighter) == null));
         for (int i = 0; i < useButtons.Count; i++)
             useButtons[i].interactable = open && WhyNotUsable(useOwners[i], useItems[i]) == null;
+        if (itemRow) HandPiles.For(itemRow).Refresh();
     }
 
     void UpdateTexts()

@@ -2,8 +2,12 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Every time a scene loads: adds a "设置 / Settings" button in the top-right corner (it opens a small panel
-// with the language switch), and hooks up the scene's fixed labels so they follow the language setting.
+// Every time a scene loads: hooks up the scene's fixed labels so they follow the language setting, and makes sure the
+// "设置 / Settings" button is there.
+//
+// The settings button + panel is the prefab Assets/Resources/UI/SettingsOverlay.prefab (built by Editor/SettingsButtonSetup.cs).
+// Edit it in Prefab Mode (size, position, colours, font): every scene uses it. Scenes that have an instance of it placed
+// in them use that one; a scene without one gets it added when the game starts.
 public static class LanguageSetting
 {
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -30,10 +34,15 @@ public static class LanguageSetting
             localized.key = key;
             localized.Apply();   // Its OnEnable ran before the key was set: show the current language now.
         }
-        if (!GameObject.Find("SettingsOverlay")) CreateButton();
+        if (Object.FindAnyObjectByType<SettingsMenu>(FindObjectsInactive.Include) || GameObject.Find("SettingsOverlay")) return;
+        var prefab = Resources.Load<GameObject>("UI/SettingsOverlay");
+        var overlay = prefab ? Object.Instantiate(prefab) : Build();
+        overlay.name = "SettingsOverlay";   // TitleMenu finds it by this name.
     }
 
-    static void CreateButton()
+    // Builds the settings overlay from scratch. Used once by the editor to make the prefab, and as a fallback if the
+    // prefab is missing. To change the look, edit the prefab, not this code.
+    public static GameObject Build()
     {
         var canvasGo = new GameObject("SettingsOverlay", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         var canvas = canvasGo.GetComponent<Canvas>();
@@ -44,8 +53,7 @@ public static class LanguageSetting
         scaler.referenceResolution = new Vector2(1920, 1080);
         scaler.matchWidthOrHeight = 0.5f;
 
-        var open = MakeButton(canvasGo.transform, "SettingsButton", "settings.title", new Vector2(0f, 0f), new Vector2(12f, 12f),
-            new Vector2(200f, 50f), new Color(0.15f, 0.12f, 0.1f, 0.75f), Color.white, 24);
+        var open = MakeIconButton(canvasGo.transform);
 
         // The panel: a dim backdrop over the whole screen, a parchment box in the middle.
         var backdrop = new GameObject("SettingsPanel", typeof(RectTransform), typeof(Image));
@@ -71,13 +79,54 @@ public static class LanguageSetting
         var paper = new Color(0.82f, 0.76f, 0.62f);
         var language = MakeButton(box.transform, "LanguageButton", "settings.language", new Vector2(0.5f, 0.5f), new Vector2(0f, 10f),
             new Vector2(380f, 80f), paper, ink, 32);
-        language.onClick.AddListener(L.Toggle);
         var close = MakeButton(box.transform, "CloseButton", "settings.close", new Vector2(0.5f, 0.5f), new Vector2(0f, -130f),
             new Vector2(240f, 70f), paper, ink, 30);
 
+        var menu = canvasGo.AddComponent<SettingsMenu>();
+        menu.openButton = open;
+        menu.panel = backdrop;
+        menu.languageButton = language;
+        menu.closeButton = close;
         backdrop.SetActive(false);
-        open.onClick.AddListener(() => backdrop.SetActive(true));
-        close.onClick.AddListener(() => backdrop.SetActive(false));
+        return canvasGo;
+    }
+
+    // The inkstone in the bottom-left corner, with "设置 / Settings" written over it. Small, so it stays clear of the cards.
+    static Button MakeIconButton(Transform parent)
+    {
+        var go = new GameObject("SettingsButton", typeof(RectTransform), typeof(Image), typeof(Button));
+        go.transform.SetParent(parent, false);
+        var rt = (RectTransform)go.transform;
+        rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.zero;
+        rt.anchoredPosition = new Vector2(16f, 12f);
+        rt.sizeDelta = new Vector2(96f, 96f);
+        var image = go.GetComponent<Image>();
+        var icon = Resources.Load<Sprite>("UI/Settings");
+        if (icon) { image.sprite = icon; image.preserveAspect = true; }
+        else image.color = new Color(0.15f, 0.12f, 0.1f, 0.75f);   // No picture: a plain dark square.
+
+        // Hover / press darken the inkstone clearly.
+        var button = go.GetComponent<Button>();
+        var colors = button.colors;
+        colors.normalColor = Color.white;
+        colors.highlightedColor = new Color(0.6f, 0.6f, 0.6f);
+        colors.selectedColor = Color.white;   // Not stuck dark after a click.
+        colors.pressedColor = new Color(0.45f, 0.45f, 0.45f);
+        colors.fadeDuration = 0.08f;
+        button.colors = colors;
+
+        // "设置 / Settings" in white, written over the inkstone, with a dark outline so it reads on the green rim too.
+        var label = MakeLabel(go.transform, "settings.title", 20, Color.white);
+        var lrt = (RectTransform)label.transform;
+        lrt.offsetMin = new Vector2(-10f, 0f);   // A little wider than the icon, so "Settings" fits on one line.
+        lrt.offsetMax = new Vector2(10f, 0f);
+        label.horizontalOverflow = HorizontalWrapMode.Overflow;
+        label.fontStyle = FontStyle.Bold;
+        label.raycastTarget = false;
+        var outline = label.gameObject.AddComponent<Outline>();
+        outline.effectColor = new Color(0f, 0f, 0f, 0.85f);
+        outline.effectDistance = new Vector2(1.5f, -1.5f);
+        return go.GetComponent<Button>();
     }
 
     static Button MakeButton(Transform parent, string name, string key, Vector2 anchor, Vector2 position, Vector2 size,

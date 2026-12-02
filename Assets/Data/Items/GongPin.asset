@@ -18,14 +18,18 @@ MonoBehaviour:
   value: 0
   hasElement: 0
   element: 0
-  image: {fileID: 0}
+  image: {fileID: 21300000, guid: 35430d2404497f94db2e5f5209248d88, type: 3}
   description: "\u4EC5\u5728\u672A\u4E0A\u573A\u65F6\u4F7F\u7528"
   effects:
   - label: "\u6548\u679C"
     value: "\u5728\u4E00\u6B21\u63B7\u9AB0\u540E\u7ACB\u523B\u4F7F\u7528\uFF0C\u53EF\u4EE5\u91CD\u65B0\u63B7\u9AB0\uFF0C\u4F46\u5FC5\u987B\u4F7F\u7528\u65B0\u7684\u7ED3\u679C"
-    labelEn: "Effect"
-    valueEn: "Use right after a roll to roll again; you must take the new result"
+    labelEn: Effect
+    valueEn: Use right after a roll to roll again; you must take the new result
+  itemNameEn: Offering
+  descriptionEn: Only usable when you're not the active player
   copiesInPile: 3
   exclusiveTo: {fileID: 0}
-  itemNameEn: "Offering"
-  descriptionEn: "Only usable when you're not the active player"
+  speciesOnly: 0
+  exclusiveSpecies: 0
+  backpackSlots: 0
+  contents: []

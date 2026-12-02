@@ -18,14 +18,18 @@ MonoBehaviour:
   value: 0
   hasElement: 0
   element: 0
-  image: {fileID: 0}
+  image: {fileID: 21300000, guid: 98088f94e87ed064dbfc1fa9b43648c1, type: 3}
   description: "\u8C03\u9999\u5E08\u4E13\u5C5E\uFF08\u521D\u59CB\u88C5\u5907\uFF09"
   effects:
   - label: "\u6548\u679C"
     value: "\u62BD\u53D6\u4E00\u5F20\u8D1F\u4F24\u724C+2\u5BF9\u5E94\u5C5E\u6027\u6218\u6597\u503C\uFF0C\u4E0B\u56DE\u5408\uFF0C\u654C\u4EBA\u5C5E\u6027\u6682\u65F6\u53D8\u4E3A\u8D1F\u4F24\u724C\u5BF9\u5E94\u5C5E\u6027"
-    labelEn: "Effect"
-    valueEn: "Draw an injury card: +2 combat value of its element. Next round, the enemy's element temporarily becomes the injury card's element"
+    labelEn: Effect
+    valueEn: 'Draw an injury card: +2 combat value of its element. Next round, the enemy''s element temporarily becomes the injury card''s element'
+  itemNameEn: Bewitching Incense
+  descriptionEn: Incense Master only (starting equipment)
   copiesInPile: 0
   exclusiveTo: {fileID: 11400000, guid: 7e4f9474d97c72b4a992a68842357233, type: 2}
-  itemNameEn: "Bewitching Incense"
-  descriptionEn: "Incense Master only (starting equipment)"
+  speciesOnly: 0
+  exclusiveSpecies: 0
+  backpackSlots: 0
+  contents: []

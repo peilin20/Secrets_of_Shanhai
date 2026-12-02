@@ -78,9 +78,7 @@ public class ItemDeck : MonoBehaviour
         // A drawn card nobody may take (e.g. 专属 to a class no one plays): clicking the pile discards it.
         if (drawnCard && !flying && !AnyoneCanTake(drawnCard.item))
         {
-            Destroy(drawnCard.gameObject);
-            drawnCard = null;
-            if (promptText) promptText.gameObject.SetActive(false);
+            Discard();
             return;
         }
         if (drawnCard || flying || pile.Count == 0) return;
@@ -96,6 +94,8 @@ public class ItemDeck : MonoBehaviour
         rt.anchoredPosition = new Vector2(0f, 170f);
         drawnCard.transform.SetAsLastSibling();
 
+        if (!AnyoneCanTake(item)) AddDiscardButton(drawnCard);
+
         if (promptText)
         {
             bool anyone = AnyoneCanTake(item);
@@ -104,6 +104,45 @@ public class ItemDeck : MonoBehaviour
             promptText.gameObject.SetActive(true);
             promptText.transform.SetAsLastSibling();
         }
+    }
+
+    // Throws away the drawn card (only offered when no player may take it).
+    public void Discard()
+    {
+        if (!drawnCard || flying) return;
+        Destroy(drawnCard.gameObject);
+        drawnCard = null;
+        if (promptText) promptText.gameObject.SetActive(false);
+    }
+
+    // A "弃掉 / Discard" button under the drawn card, shown when nobody can take it
+    // (专属 to a class or species no one plays, or everyone's backpack is full).
+    void AddDiscardButton(ItemCard card)
+    {
+        var go = new GameObject("DiscardButton", typeof(RectTransform), typeof(Image), typeof(Button));
+        go.transform.SetParent(card.transform, false);
+        var rt = (RectTransform)go.transform;
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
+        rt.pivot = new Vector2(0.5f, 1f);
+        rt.anchoredPosition = new Vector2(0f, -14f);
+        rt.sizeDelta = new Vector2(200f, 60f);
+        go.GetComponent<Image>().color = new Color(0.62f, 0.2f, 0.16f);
+        go.GetComponent<Button>().onClick.AddListener(Discard);
+
+        var label = new GameObject("Label", typeof(RectTransform), typeof(Text));
+        label.transform.SetParent(go.transform, false);
+        var lrt = (RectTransform)label.transform;
+        lrt.anchorMin = Vector2.zero;
+        lrt.anchorMax = Vector2.one;
+        lrt.offsetMin = lrt.offsetMax = Vector2.zero;
+        var text = label.GetComponent<Text>();
+        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        text.fontSize = 28;
+        text.alignment = TextAnchor.MiddleCenter;
+        text.color = Color.white;
+        text.raycastTarget = false;
+        label.AddComponent<LocalizedText>().key = "deck.discard";
+        text.text = L.T("deck.discard");
     }
 
     // Draws a card and sends it straight to this player. If they can't take it, it waits for a click

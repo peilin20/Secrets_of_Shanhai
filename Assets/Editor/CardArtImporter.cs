@@ -10,6 +10,7 @@ using UnityEngine;
 //   Assets/Art/Cards/主线卡/要问山川.png     → the main story card titled 要问山川
 //   Assets/Art/Cards/战斗卡/好狗不挡道.png   → the combat card titled 好狗不挡道
 //   Assets/Art/Cards/社交卡/嘬嘬嘬.png       → the social card titled 嘬嘬嘬
+//   Assets/Art/Cards/道具卡/<道具名>.png      → the item card with that name (道具卡 and 武器卡 both go to items)
 //
 // The file name is the card's title (or the card asset's own file name, e.g. Event_DaHuangGouYao).
 // Menu 山海秘闻 → 重新匹配卡牌插图 matches every picture again (e.g. after renaming a card).
@@ -22,6 +23,8 @@ public class CardArtImporter : AssetPostprocessor
         { Root + "/主线卡", typeof(StoryData) },
         { Root + "/战斗卡", typeof(CombatData) },
         { Root + "/社交卡", typeof(SocialData) },
+        { Root + "/道具卡", typeof(ItemData) },
+        { Root + "/武器卡", typeof(ItemData) },
     };
 
     static System.Type TypeFor(string path)
@@ -39,7 +42,9 @@ public class CardArtImporter : AssetPostprocessor
     {
         bool species = Path.GetDirectoryName(assetPath).Replace('\\', '/') == SpeciesFolder;
         bool chart = assetPath.Replace('\\', '/').StartsWith("Assets/Resources/ElementChart/");   // The 五行 chart (zh / en).
-        if (TypeFor(assetPath) == null && !species && !chart) return;
+        bool settingsIcon = assetPath.Replace('\\', '/') == "Assets/Resources/UI/Settings.png";   // The inkstone settings button.
+        bool fortuneBox = assetPath.Replace('\\', '/').StartsWith("Assets/Art/UI/FortuneBox/");   // 签筒 art (box + sticks).
+        if (TypeFor(assetPath) == null && !species && !chart && !settingsIcon && !fortuneBox) return;
         var importer = (TextureImporter)assetImporter;
         importer.textureType = TextureImporterType.Sprite;
         importer.spriteImportMode = SpriteImportMode.Single;
@@ -106,6 +111,7 @@ public class CardArtImporter : AssetPostprocessor
         if (card is StoryData s) return s.title;
         if (card is CombatData c) return c.title;
         if (card is SocialData so) return so.title;
+        if (card is ItemData i) return i.itemName;
         return "";
     }
 

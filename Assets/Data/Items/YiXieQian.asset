@@ -18,14 +18,20 @@ MonoBehaviour:
   value: 0
   hasElement: 0
   element: 0
-  image: {fileID: 0}
-  description: "3\u4e32\u94dc\u94b1\u3002\u53ef\u4ee5\u5728\u793e\u4ea4\u4e2d\u9001\u51fa\u589e\u8fdb\u60c5\u8c0a\uff0c\u6216\u8005\u62c6\u6563\u4e86\u5f53\u4f5c\u91d1\u5c5e\u7247\u7838\u4eba"
+  image: {fileID: 21300000, guid: 2b9ea9c0da1878e4a98a5e0527dbaec0, type: 3}
+  description: "3\u4E32\u94DC\u94B1\u3002\u53EF\u4EE5\u5728\u793E\u4EA4\u4E2D\u9001\u51FA\u589E\u8FDB\u60C5\u8C0A\uFF0C\u6216\u8005\u62C6\u6563\u4E86\u5F53\u4F5C\u91D1\u5C5E\u7247\u7838\u4EBA"
   effects:
-  - label: "\u6548\u679c"
-    value: "\u6218\u6597 - +1d4\u91d1\u5c5e\u6027\u6218\u6597\u503c\n\u793e\u4ea4 - \u597d\u611f\u5ea6\u8fbe\u5230\u6210\u529f\u6240\u9700\u503c"
-    labelEn: "Effect"
-    valueEn: "Combat: +1d4 Metal combat value\nSocial: affinity rises to the amount needed for Success"
+  - label: "\u6548\u679C"
+    value: "\u6218\u6597 - +1d4\u91D1\u5C5E\u6027\u6218\u6597\u503C\n\u793E\u4EA4 - \u597D\u611F\u5EA6\u8FBE\u5230\u6210\u529F\u6240\u9700\u503C"
+    labelEn: Effect
+    valueEn: 'Combat: +1d4 Metal combat value
+
+      Social: affinity rises to the amount needed for Success'
+  itemNameEn: Some Coins
+  descriptionEn: Three strings of copper coins. Give them away in a social encounter to win someone over, or break them apart and throw them at people like bits of metal.
   copiesInPile: 3
   exclusiveTo: {fileID: 0}
-  itemNameEn: "Some Coins"
-  descriptionEn: "Three strings of copper coins. Give them away in a social encounter to win someone over, or break them apart and throw them at people like bits of metal."
+  speciesOnly: 0
+  exclusiveSpecies: 0
+  backpackSlots: 0
+  contents: []

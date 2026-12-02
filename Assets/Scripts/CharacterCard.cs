@@ -210,14 +210,25 @@ public class CharacterCard : MonoBehaviour, IPointerClickHandler
         return item && (!item.exclusiveTo || item.exclusiveTo == characterClass) && (!item.speciesOnly || item.exclusiveSpecies == species);
     }
 
-    // Equips the item in this slot, or unequips it if it's already equipped.
+    // Equips the item in this slot. There's no "unequip": a player with a weapon always has one equipped,
+    // so only a player with more than one has anything to choose (and not during combat / social).
     public bool ToggleEquip(int slot)
     {
-        if (equipmentLocked) return false;
-        if (equippedSlot != slot && !CanEquip(slot < items.Count ? items[slot] : null)) return false;
-        equippedSlot = equippedSlot == slot ? -1 : slot;
+        if (equipmentLocked || equippedSlot == slot) return false;
+        if (!CanEquip(slot < items.Count ? items[slot] : null)) return false;
+        equippedSlot = slot;
         Refresh();
         return true;
+    }
+
+    // Nothing equipped (or the equipped card is gone) but the player has something to equip: equip the first one.
+    void AutoEquip()
+    {
+        if (items == null || equipmentLocked) return;
+        if (equippedSlot >= 0 && equippedSlot < items.Count && CanEquip(items[equippedSlot])) return;
+        equippedSlot = -1;
+        for (int i = 0; i < items.Count; i++)
+            if (CanEquip(items[i])) { equippedSlot = i; return; }
     }
 
     // Adds an element token to this card and returns how many tokens arrived. 负伤 can change that:
@@ -271,6 +282,7 @@ public class CharacterCard : MonoBehaviour, IPointerClickHandler
 
     public void Refresh()
     {
+        AutoEquip();
         if (playerNameText) playerNameText.text = playerName;
         if (portraitImage)
         {

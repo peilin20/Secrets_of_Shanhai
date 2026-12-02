@@ -18,14 +18,18 @@ MonoBehaviour:
   value: 0
   hasElement: 1
   element: 1
-  image: {fileID: 0}
+  image: {fileID: 21300000, guid: d9cf91f7e95e3f74eb0a84d41efa8095, type: 3}
   description: "\u65E0"
   effects:
   - label: "\u6548\u679C"
     value: "\u52A01\u706B\u5C5E\u6027\u6218\u6597\u503C"
-    labelEn: "Effect"
-    valueEn: "+1 Fire combat value"
+    labelEn: Effect
+    valueEn: +1 Fire combat value
+  itemNameEn: Coal
+  descriptionEn: None
   copiesInPile: 5
   exclusiveTo: {fileID: 0}
-  itemNameEn: "Coal"
-  descriptionEn: "None"
+  speciesOnly: 0
+  exclusiveSpecies: 0
+  backpackSlots: 0
+  contents: []

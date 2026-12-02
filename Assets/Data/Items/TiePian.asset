@@ -18,14 +18,18 @@ MonoBehaviour:
   value: 0
   hasElement: 1
   element: 3
-  image: {fileID: 0}
+  image: {fileID: 21300000, guid: 50761d8a5ee4f7c45b4a0dc631e04ce6, type: 3}
   description: "\u65E0"
   effects:
   - label: "\u6548\u679C"
     value: "\u52A01\u91D1\u5C5E\u6027\u6218\u6597\u503C"
-    labelEn: "Effect"
-    valueEn: "+1 Metal combat value"
+    labelEn: Effect
+    valueEn: +1 Metal combat value
+  itemNameEn: Iron Shard
+  descriptionEn: None
   copiesInPile: 5
   exclusiveTo: {fileID: 0}
-  itemNameEn: "Iron Shard"
-  descriptionEn: "None"
+  speciesOnly: 0
+  exclusiveSpecies: 0
+  backpackSlots: 0
+  contents: []

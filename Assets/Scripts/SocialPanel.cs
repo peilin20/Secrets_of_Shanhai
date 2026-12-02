@@ -179,6 +179,8 @@ public class SocialPanel : MonoBehaviour
         gameObject.SetActive(true);
         transform.SetAsLastSibling();
         BuildPickButtons();
+        itemRow.gameObject.SetActive(true);
+        HandPiles.For(itemRow).DealNext();   // The piles are dealt in from below.
         BuildItemRow();
         ShowSpeaker(null);
         UpdateTexts();
@@ -495,7 +497,6 @@ public class SocialPanel : MonoBehaviour
     // --- ④ Items ---
 
     CharacterCard viewed;      // Whose backpack the bottom row shows.
-    RectTransform backpackSwitch;
 
     void ViewBackpack(CharacterCard p)
     {
@@ -507,68 +508,46 @@ public class SocialPanel : MonoBehaviour
     // (for whoever is talking, as before). Other equipment and 负伤 cards are shown so the players can see them.
     void BuildItemRow()
     {
-        CombatPanel.Clear(itemRow, itemEntryTemplate.transform);
         useButtons.Clear();
         useOwners.Clear();
         useItems.Clear();
         useIsEquipment.Clear();
-        if (itemDetailText) itemDetailText.text = L.T("items.hoverZoom");
+        if (itemDetailText) itemDetailText.gameObject.SetActive(false);   // The cards say what they do.
         if (!viewed || !players.Contains(viewed)) viewed = speaker ? speaker : (players.Count > 0 ? players[0] : null);
-        backpackSwitch = BackpackView.NameButtons(backpackSwitch, itemRow, pickButtonTemplate, players, viewed, ViewBackpack);
-        var p = viewed;
-        int shown = 0;
-        if (p)
-        {
-            for (int i = 0; i < p.items.Count; i++)
-            {
-                var item = p.items[i];
-                if (!item) continue;
-                bool equipment = item.kind != ItemKind.Consumable;
-                bool usable = !equipment || (i == p.equippedSlot && (item.mechanic == ItemMechanic.InjuryTransfer || item.mechanic == ItemMechanic.Escape));
-                var entry = Instantiate(itemEntryTemplate, itemRow);
-                entry.gameObject.SetActive(true);
-                shown++;
-                var card = Instantiate(itemCardPrefab, entry.Find("CardHolder"));
-                card.SetItem(item);
-                card.draggable = false;
-                card.onClick = c => ShowCardZoom(c.item);
-                CombatPanel.Place(card.transform, itemCardScale);
-                entry.Find("Owner").GetComponent<Text>().text = L.T(equipment ? (i == p.equippedSlot ? "items.equipped" : "items.equipment") : "items.consumable");
-                var player = p;
-                int slot = i;
-                var hover = entry.gameObject.AddComponent<SetupHover>();
-                hover.onHover = () =>
-                {
-                    if (!itemDetailText) return;
-                    string why = usable ? WhyNotUsable(player, item, equipment) : null;
-                    itemDetailText.text = L.T("items.nameDetail", item.Name, CombatPanel.ItemSummary(item)) + (why != null ? "   " + L.T("items.cantUse", why) : "");
-                };
-                var use = entry.Find("UseButton").GetComponent<Button>();
-                if (!usable) { use.gameObject.SetActive(false); continue; }
-                use.onClick.AddListener(() =>
-                {
-                    if (!busy && !finished && WhyNotUsable(player, item, equipment) == null) StartCoroutine(Use(player, slot, equipment));
-                });
-                useButtons.Add(use);
-                useOwners.Add(p);
-                useItems.Add(item);
-                useIsEquipment.Add(equipment);
-            }
-            foreach (var injury in p.injuries)
-            {
-                if (!injury) continue;
-                BackpackView.AddInjury(itemRow, itemEntryTemplate, itemCardPrefab, itemCardScale, injury, itemDetailText);
-                shown++;
-            }
-        }
-        if (shown == 0)
-        {
-            var entry = Instantiate(itemEntryTemplate, itemRow);
-            entry.gameObject.SetActive(true);
-            entry.Find("Owner").GetComponent<Text>().text = L.T("items.emptyBackpack");
-            entry.Find("UseButton").gameObject.SetActive(false);
-        }
+        BackpackView.HideLabel(itemRow);
+        HandPiles.For(itemRow).Build(players, HandOf, viewed, ViewBackpack, e => ShowCardZoom(e.item),
+                                     itemCardPrefab, itemCardScale, pickButtonTemplate, itemEntryTemplate.transform);
         RefreshInteractable();
+    }
+
+    List<HandEntry> HandOf(CharacterCard p)
+    {
+        var list = new List<HandEntry>();
+        for (int i = 0; i < p.items.Count; i++)
+        {
+            var item = p.items[i];
+            if (!item) continue;
+            bool equipment = item.kind != ItemKind.Consumable;
+            bool usable = !equipment || (i == p.equippedSlot && (item.mechanic == ItemMechanic.InjuryTransfer || item.mechanic == ItemMechanic.Escape));
+            var player = p;
+            int slot = i;
+            var entry = new HandEntry { item = item };
+            if (!usable) entry.tag = L.T(i == p.equippedSlot ? "items.equipped" : "items.equipment");
+            else
+            {
+                entry.canPlay = () => !busy && !finished && WhyNotUsable(player, item, equipment) == null;
+                entry.whyNot = () => WhyNotUsable(player, item, equipment);
+                entry.play = () => StartCoroutine(Use(player, slot, equipment));
+            }
+            list.Add(entry);
+        }
+        foreach (var injury in p.injuries)
+        {
+            if (!injury) continue;
+            var inj = injury;
+            list.Add(new HandEntry { injury = inj, tag = L.T("bag.injury") });
+        }
+        return list;
     }
 
     // Null if the item can be used right now, otherwise the reason it can't.
@@ -988,7 +967,7 @@ public class SocialPanel : MonoBehaviour
         {
             cardZoom = new GameObject("CardZoom", typeof(RectTransform), typeof(Image), typeof(Button));
             var rt = (RectTransform)cardZoom.transform;
-            rt.SetParent(speakButton.transform.parent, false);
+            rt.SetParent(transform, false);   // The whole screen, over the piles too.
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
             rt.offsetMin = rt.offsetMax = Vector2.zero;
             var dim = cardZoom.GetComponent<Image>();
@@ -1091,6 +1070,7 @@ public class SocialPanel : MonoBehaviour
         HideFieldButtons();
         if (choiceRow) choiceRow.gameObject.SetActive(false);
         if (!resultView) return;
+        if (itemRow) itemRow.gameObject.SetActive(false);   // The piles are put away on the result screen.
         LiveText.Set(resultTitle, title);
         int shownFavor = favor;
         LiveText.Set(resultTotal, L.Live(() => L.T("social.affinity", shownFavor)));
@@ -1189,6 +1169,7 @@ public class SocialPanel : MonoBehaviour
         for (int i = 0; i < useButtons.Count; i++)
             useButtons[i].interactable = open && WhyNotUsable(useOwners[i], useItems[i], useIsEquipment[i]) == null;
         if (bonusButton) bonusButton.interactable = open;
+        if (itemRow) HandPiles.For(itemRow).Refresh();
     }
 
     void UpdateTexts()

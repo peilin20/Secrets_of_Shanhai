@@ -78,11 +78,17 @@ public class ItemCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDrag
         if (elementText) elementText.text = item.hasElement ? CombatCard.ElementChar(item.element) : "";
         if (itemImage)
         {
-            // Crops to fill the frame instead of stretching.
+            // Shows the whole picture, as big as fits in the (invisible) frame; never cropped or stretched.
+            // The picture fills the frame (ImageFrame) and keeps its shape.
             itemImage.sprite = item.image;
             itemImage.enabled = item.image != null;
+            itemImage.preserveAspect = true;
             var fitter = itemImage.GetComponent<AspectRatioFitter>();
-            if (fitter && item.image) fitter.aspectRatio = item.image.rect.width / item.image.rect.height;
+            if (fitter) fitter.enabled = false;
+            var rt = itemImage.rectTransform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
         }
         if (descriptionText) descriptionText.text = item.Description;
         if (effectsText)

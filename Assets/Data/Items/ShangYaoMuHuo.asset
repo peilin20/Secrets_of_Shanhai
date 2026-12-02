@@ -12,20 +12,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ef7b434babc9e54e8da89bb78b5fd6c, type: 3}
   m_Name: ShangYaoMuHuo
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: "\u4f24\u836f - \u6728\u3001\u706b"
+  itemName: "\u4F24\u836F - \u6728\u3001\u706B"
   kind: 1
   mechanic: 19
   value: 0
   hasElement: 0
   element: 0
-  image: {fileID: 0}
+  image: {fileID: 21300000, guid: 272c9f9ff8e70de4fbe0170e9ca96e72, type: 3}
   description: 
   effects:
-  - label: "\u6548\u679c"
-    value: "\u6d88\u96641\u6728\u6216\u706b\u5c5e\u6027\u8d1f\u4f24\u724c"
-    labelEn: "Effect"
-    valueEn: "Remove 1 Wood or Fire injury card"
+  - label: "\u6548\u679C"
+    value: "\u6D88\u96641\u6728\u6216\u706B\u5C5E\u6027\u8D1F\u4F24\u724C"
+    labelEn: Effect
+    valueEn: Remove 1 Wood or Fire injury card
+  itemNameEn: "Wound Salve \u2013 Wood, Fire"
+  descriptionEn: 
   copiesInPile: 3
   exclusiveTo: {fileID: 0}
-  itemNameEn: "Wound Salve \u2013 Wood, Fire"
-  descriptionEn: ""
+  speciesOnly: 0
+  exclusiveSpecies: 0
+  backpackSlots: 0
+  contents: []

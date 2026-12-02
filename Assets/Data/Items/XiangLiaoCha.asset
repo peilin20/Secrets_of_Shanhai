@@ -18,14 +18,18 @@ MonoBehaviour:
   value: 0
   hasElement: 0
   element: 0
-  image: {fileID: 0}
+  image: {fileID: 21300000, guid: 503852cbe9322d44ebe48a9f9615a898, type: 3}
   description: "\u65E0"
   effects:
   - label: "\u6548\u679C"
     value: "\u5728\u672C\u6B21\u4E8B\u4EF6\u4E2D\uFF0C\u83B7\u5F972d4\u4E34\u65F6\u6C34token"
-    labelEn: "Effect"
-    valueEn: "Gain 2d4 temporary Water tokens for this event"
+    labelEn: Effect
+    valueEn: Gain 2d4 temporary Water tokens for this event
+  itemNameEn: Spiced Tea
+  descriptionEn: None
   copiesInPile: 3
   exclusiveTo: {fileID: 0}
-  itemNameEn: "Spiced Tea"
-  descriptionEn: "None"
+  speciesOnly: 0
+  exclusiveSpecies: 0
+  backpackSlots: 0
+  contents: []

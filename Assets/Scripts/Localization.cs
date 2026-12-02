@@ -71,8 +71,8 @@ public static class L
             "② Click this button to attack with the weapon. Choose the tokens to spend when asked; if a roll is needed, the fortune-stick box pops up: click it to draw." } },
         { "tut.total",              new[] { "③打出的战斗值按克制换算后，加进这场战斗的总值。", "③ The combat value, after counters, is added to the fight's total." } },
         { "tut.items", new[] {
-            "④这里是背包：道具、装备和负伤牌都在这里。点上面的名字可以看别人的背包。每张道具牌上都写明了什么时候可以使用（比如仅限战斗中、仅上场角色可用）。把鼠标移到道具上可以看到效果，以及现在能不能用。",
-            "④ This is the backpack: items, equipment and injury cards. Click a name above it to see another player's backpack. Each item card says when it can be used (for example only in combat, or only by the active player). Hover over an item to see what it does and whether it can be used right now." } },
+            "④这里是背包：道具、装备和负伤牌都在这里。每人的背包是下方的一叠牌，点一叠就会展开它，点一张牌抽出来再点「出…」就能使用。每张道具牌上都写明了什么时候可以使用（比如仅限战斗中、仅上场角色可用）。鼠标移到牌上会把它抬起来看清楚；现在不能用的道具，「出…」按钮会变灰并写明原因。",
+            "④ This is the backpack: items, equipment and injury cards. Each player's backpack is a pile of cards below: click a pile to open it, click a card to pull it out, then click \"Play …\" to use it. Each item card says when it can be used (for example only in combat, or only by the active player). Hover a card to lift it for a closer look; if an item can't be used right now, its \"Play …\" button is grey and says why." } },
         { "tut.endRound",           new[] { "⑤点「结束本轮」进入下一轮。", "⑤ Click \"End round\" to move to the next round." } },
         { "tut.finishCombat", new[] {
             "战斗一共3轮。剩下两轮由你们自己来：选人上场→出战→结束本轮。",
@@ -96,7 +96,7 @@ public static class L
         { "tut.socialPick", new[] { "①每一轮选一名玩家说话。点一名玩家的名字。", "① Each round, one player talks. Click a player's name." } },
         { "tut.speak", new[] { "②点这个按钮，选一个属性，下注至少1枚这个属性的token（下注的token会花掉）。然后NPC会抽一枚属性。", "② Click this button, pick an element and bet at least 1 token of it (bet tokens are spent). Then the NPC draws an element." } },
         { "tut.draw", new[] { "③NPC抽到的属性和结果显示在这里：心有灵犀（同属性），好感度加下注数×3（第1轮）或×2（第2、3轮）；相谈甚欢（相生），加下注数；话不投机（其他），扣掉下注数。", "③ The NPC's element and the result are shown here: in tune (same element), affinity + bet ×3 (round 1) or ×2 (rounds 2 and 3); getting along (generating), affinity + bet; at odds (anything else), affinity − bet." } },
-        { "tut.socialItems", new[] { "④这里是背包，和战斗时一样。每张道具牌上都写明了什么时候可以使用，把鼠标移到道具上可以看到效果，以及现在能不能用。", "④ This is the backpack, as in combat. Each item card says when it can be used; hover over an item to see what it does and whether it can be used right now." } },
+        { "tut.socialItems", new[] { "④这里是背包，和战斗时一样。每张道具牌上都写明了什么时候可以使用，鼠标移到牌上会把它抬起来看清楚；现在不能用的道具，「出…」按钮会变灰并写明原因。", "④ This is the backpack, as in combat. Each item card says when it can be used; hover a card to lift it for a closer look. If an item can't be used right now, its \"Play …\" button is grey and says why." } },
         { "tut.socialEnd", new[] { "⑤选择继续下一轮，或者在好感度已经够的时候，选择以某个结果结束这次社交。", "⑤ Choose to go on to the next round or, once the affinity is high enough, end the talk with that outcome." } },
         { "tut.finishSocial", new[] { "社交最多3轮。剩下的由你们自己来：选人说话→下注→继续或结束。", "A talk lasts at most 3 rounds. Play the rest yourselves: pick who talks → bet → go on or end." } },
         { "tut.socialResult", new[] { "社交结束：加粗的是你们拿到的结果，其他结果也列在这里，可以看到避开了什么失败后果，或者错过了什么奖励。3轮结束时好感度还不够任何结果，就按失败结算。", "The talk is over: the outcome you reached is in bold; the others are listed too, so you can see which failure you avoided or which reward you missed. If after 3 rounds the affinity is not enough for any outcome, the failure result applies." } },
@@ -269,7 +269,8 @@ public static class L
         { "bag.locked",             new[] { "战斗中不能更换装备", "equipment can't be changed during combat" } },
         { "bag.exclusive",          new[] { "{0} 是{1}专属，不能装备", "{0} is exclusive to the {1} class and can't be equipped" } },
         { "bag.otherClass",         new[] { "其他职业", "another" } },
-        { "deck.nobody",            new[] { "没有玩家能拿这张牌（{0}），点击道具牌堆弃掉", "Nobody can take this card ({0}). Click the item pile to discard it" } },
+        { "deck.nobody",            new[] { "没有玩家能拿这张牌（{0}），点「弃掉」把它丢掉", "Nobody can take this card ({0}). Click Discard to throw it away" } },
+        { "deck.discard",           new[] { "弃掉", "Discard" } },
         { "deck.exclusiveOf",       new[] { "{0} 是{1}专属", "{0} is exclusive to the {1} class" } },
         { "deck.allFull",           new[] { "大家的道具栏都满了", "everyone's backpack is full" } },
         { "deck.onlyFor",           new[] { "{0} 是{1}专属，只能给{1}", "{0} is exclusive to the {1} class and can only go to a {1}" } },
@@ -299,6 +300,9 @@ public static class L
         { "items.nameDetail",       new[] { "{0}：{1}", "{0}: {1}" } },
         { "items.cantUse",          new[] { "【现在不能用：{0}】", "[Can't use now: {0}]" } },
         { "items.emptyBackpack",    new[] { "（背包是空的）", "(The backpack is empty)" } },
+        { "hand.notFighter",        new[] { "先选{0}上场才能用装备", "Pick {0} as the active player to use this" } },
+        { "hand.fought",            new[] { "本轮已经出战过了", "Already attacked this round" } },
+        { "hand.play",              new[] { "出{0}", "Play {0}" } },
 
         // Why an item can't be used right now
         { "why.socialOnly",         new[] { "只能在社交中使用", "Only usable in social encounters" } },

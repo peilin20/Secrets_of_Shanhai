@@ -18,14 +18,18 @@ MonoBehaviour:
   value: 0
   hasElement: 0
   element: 0
-  image: {fileID: 0}
+  image: {fileID: 21300000, guid: d91be26304445c74197f5e94a9282009, type: 3}
   description: "\u65E0"
   effects:
   - label: "\u6548\u679C"
     value: "\u6D88\u80171token\uFF0C+1d4 token\u5C5E\u6027\u6218\u6597\u503C"
-    labelEn: "Effect"
-    valueEn: "Spend 1 token: +1d4 combat value of that token's element"
+    labelEn: Effect
+    valueEn: 'Spend 1 token: +1d4 combat value of that token''s element'
+  itemNameEn: Dagger
+  descriptionEn: None
   copiesInPile: 1
   exclusiveTo: {fileID: 0}
-  itemNameEn: "Dagger"
-  descriptionEn: "None"
+  speciesOnly: 0
+  exclusiveSpecies: 0
+  backpackSlots: 0
+  contents: []

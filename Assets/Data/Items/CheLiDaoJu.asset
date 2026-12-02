@@ -12,20 +12,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ef7b434babc9e54e8da89bb78b5fd6c, type: 3}
   m_Name: CheLiDaoJu
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: "\u811a\u5e95\u6cb9"
+  itemName: "\u811A\u5E95\u6CB9"
   kind: 1
   mechanic: 11
   value: 0
   hasElement: 0
   element: 0
-  image: {fileID: 0}
+  image: {fileID: 21300000, guid: 0264c4ce2746d9c4cb41c42df73d656b, type: 3}
   description: 
   effects:
   - label: "\u6548\u679C"
     value: "\u4ECE\u6218\u6597\u548C\u793E\u4EA4\u4E2D\u5B89\u5168\u64A4\u79BB"
-    labelEn: "Effect"
-    valueEn: "Retreat safely from combat or a social encounter"
+    labelEn: Effect
+    valueEn: Retreat safely from combat or a social encounter
+  itemNameEn: Heel Oil
+  descriptionEn: 
   copiesInPile: 3
   exclusiveTo: {fileID: 0}
-  itemNameEn: "Heel Oil"
-  descriptionEn: ""
+  speciesOnly: 0
+  exclusiveSpecies: 0
+  backpackSlots: 0
+  contents: []

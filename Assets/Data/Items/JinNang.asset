@@ -12,19 +12,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ef7b434babc9e54e8da89bb78b5fd6c, type: 3}
   m_Name: JinNang
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
-  itemName: "\u9526\u56ca"
+  itemName: "\u9526\u56CA"
   kind: 1
   mechanic: 25
   value: 0
   hasElement: 0
   element: 0
-  image: {fileID: 0}
+  image: {fileID: 21300000, guid: c0c7cf8c8bcd58c4cb1c36e9944ca1c6, type: 3}
   description: 
   effects:
-  - label: "\u6548\u679c"
-    value: "\u6253\u5f00\u65f6\u83b7\u5f97\u9053\u5177\u201c\u5355\u6b21\u9ad8\u5f3a\u5ea6\u8f93\u51fa\u201d\u548c\u201c\u5931\u8d25\u4fdd\u62a4\u201d\u5404\u4e00\u4efd"
-    labelEn: "Effect"
-    valueEn: "When opened, gain one each of the items \"Full Burst\" and \"Failure Protection\""
+  - label: "\u6548\u679C"
+    value: "\u6253\u5F00\u65F6\u83B7\u5F97\u9053\u5177\u201C\u5355\u6B21\u9AD8\u5F3A\u5EA6\u8F93\u51FA\u201D\u548C\u201C\u5931\u8D25\u4FDD\u62A4\u201D\u5404\u4E00\u4EFD"
+    labelEn: Effect
+    valueEn: When opened, gain one each of the items "Full Burst" and "Failure Protection"
+  itemNameEn: Brocade Pouch
+  descriptionEn: 
   copiesInPile: 0
   exclusiveTo: {fileID: 0}
   speciesOnly: 0
@@ -33,5 +35,3 @@ MonoBehaviour:
   contents:
   - {fileID: 11400000, guid: c6c39ab958ced0041a5d57963a4e8529, type: 2}
   - {fileID: 11400000, guid: 151f8c4fe66ebfd4b98489b8fe022224, type: 2}
-  itemNameEn: "Brocade Pouch"
-  descriptionEn: ""
