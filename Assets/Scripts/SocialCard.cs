@@ -43,8 +43,10 @@ public class SocialCard : MonoBehaviour
             {
                 var circle = Instantiate(circleTemplate, poolRow);
                 circle.gameObject.SetActive(true);
-                circle.color = ElementToken.ColorFor(e);
-                circle.GetComponentInChildren<Text>().text = CombatCard.ElementChar(e);
+                ElementToken.ApplyLook(circle, e);
+                var label = circle.GetComponentInChildren<Text>();
+                label.text = CombatCard.ElementChar(e);
+                label.enabled = !ElementToken.SpriteFor(e);   // The art already shows the element.
             }
         }
         if (socialImage)

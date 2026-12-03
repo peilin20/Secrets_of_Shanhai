@@ -76,9 +76,7 @@ public class TokenFlight : MonoBehaviour
         image.sprite = look ? look.sprite : null;
         image.preserveAspect = true;
         image.raycastTarget = false;
-        var color = ElementToken.ColorFor(element);
-        if (temporary) color.a = 0.5f;
-        image.color = color;
+        ElementToken.ApplyLook(image, element, temporary ? 0.5f : 1f);
         var prefabRt = (RectTransform)prefab.transform;
         Vector2 size = prefabRt.rect.size.sqrMagnitude > 0f ? prefabRt.rect.size : new Vector2(40f, 40f);
         rt.sizeDelta = size;

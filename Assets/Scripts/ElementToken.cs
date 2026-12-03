@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -29,6 +30,31 @@ public class ElementToken : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
         return Color.white;
     }
 
+    // Token art: Assets/Resources/UI/Tokens/<Element>.png (Metal, Wood, Water, Fire, Earth).
+    // Overwrite those files to change the art. With no file, the token falls back to its plain colour.
+    static readonly Dictionary<Element, Sprite> art = new Dictionary<Element, Sprite>();
+
+    public static Sprite SpriteFor(Element e)
+    {
+        if (art.TryGetValue(e, out var s) && s) return s;
+        s = Resources.Load<Sprite>("UI/Tokens/" + e);
+        if (s) art[e] = s;
+        return s;
+    }
+
+    // The colour to draw a token image with: untinted when it has art, the element colour otherwise.
+    public static Color TintFor(Element e) => SpriteFor(e) ? Color.white : ColorFor(e);
+
+    // Gives an Image this element's token look.
+    public static void ApplyLook(Image image, Element e, float alpha = 1f)
+    {
+        var sprite = SpriteFor(e);
+        if (sprite) { image.sprite = sprite; image.preserveAspect = true; }
+        var color = TintFor(e);
+        color.a = alpha;
+        image.color = color;
+    }
+
     void Awake()
     {
         rectTransform = (RectTransform)transform;
@@ -55,9 +81,7 @@ public class ElementToken : MonoBehaviour, IBeginDragHandler, IDragHandler, IEnd
 
     public void Refresh()
     {
-        var color = ColorFor(element);
-        if (temporary) color.a = 0.5f;
-        GetComponent<Image>().color = color;
+        ApplyLook(GetComponent<Image>(), element, temporary ? 0.5f : 1f);
     }
 
     public void OnBeginDrag(PointerEventData eventData)

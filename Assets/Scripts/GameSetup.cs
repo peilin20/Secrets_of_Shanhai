@@ -754,7 +754,7 @@ public class GameSetup : MonoBehaviour
         var image = go.GetComponent<Image>();
         if (tokenPrefab) image.sprite = tokenPrefab.GetComponent<Image>().sprite;
         image.preserveAspect = true;
-        image.color = ElementToken.ColorFor(e);
+        ElementToken.ApplyLook(image, e);
         image.raycastTarget = false;
         return go;
     }

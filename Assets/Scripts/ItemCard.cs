@@ -58,8 +58,8 @@ public class ItemCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDrag
         if (!data) return;
         if (valueText) valueText.text = "";
         if (nameText) nameText.text = data.Title;
-        if (elementCircle) { elementCircle.enabled = !data.special; elementCircle.color = ElementToken.ColorFor(data.element); }
-        if (elementText) elementText.text = data.special ? "" : CombatCard.ElementChar(data.element);
+        if (elementCircle) { elementCircle.enabled = !data.special; ElementToken.ApplyLook(elementCircle, data.element); }
+        if (elementText) elementText.text = data.special || ElementToken.SpriteFor(data.element) ? "" : CombatCard.ElementChar(data.element);
         if (itemImage) itemImage.enabled = false;
         if (descriptionText) descriptionText.text = data.special ? L.T("injury.special")
             : L.T("injury.kind", L.ElementName(data.element), data.Level) + "\n" + InjuryData.TypeOf(data.element);
@@ -74,8 +74,8 @@ public class ItemCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDrag
         if (!item) return;
         if (valueText) valueText.text = item.value > 0 ? item.value.ToString() : "";
         if (nameText) nameText.text = item.Name;
-        if (elementCircle) { elementCircle.enabled = item.hasElement; elementCircle.color = ElementToken.ColorFor(item.element); }
-        if (elementText) elementText.text = item.hasElement ? CombatCard.ElementChar(item.element) : "";
+        if (elementCircle) { elementCircle.enabled = item.hasElement; ElementToken.ApplyLook(elementCircle, item.element); }
+        if (elementText) elementText.text = item.hasElement && !ElementToken.SpriteFor(item.element) ? CombatCard.ElementChar(item.element) : "";
         if (itemImage)
         {
             // Shows the whole picture, as big as fits in the (invisible) frame; never cropped or stretched.

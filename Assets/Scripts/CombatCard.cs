@@ -69,8 +69,8 @@ public class CombatCard : MonoBehaviour
         if (!data) return;
         if (titleText) titleText.text = data.Title;
         var element = liveElement ?? data.element;
-        if (elementCircle) elementCircle.color = ElementToken.ColorFor(element);
-        if (elementText) elementText.text = ElementChar(element);
+        if (elementCircle) ElementToken.ApplyLook(elementCircle, element);
+        if (elementText) elementText.text = ElementToken.SpriteFor(element) ? "" : ElementChar(element);   // The art already shows the element.
         if (combatImage)
         {
             // Crops to fill the frame instead of stretching.

@@ -1216,10 +1216,10 @@ public class SocialPanel : MonoBehaviour
                 {
                     var circle = Instantiate(poolCircleTemplate, poolRow);
                     circle.gameObject.SetActive(true);
-                    var color = ElementToken.ColorFor(e);
-                    if (drawnLeft.Remove(e)) color.a = 0.25f;
-                    circle.color = color;
-                    circle.GetComponentInChildren<Text>().text = CombatCard.ElementChar(e);
+                    ElementToken.ApplyLook(circle, e, drawnLeft.Remove(e) ? 0.25f : 1f);
+                    var label = circle.GetComponentInChildren<Text>();
+                    label.text = CombatCard.ElementChar(e);
+                    label.enabled = !ElementToken.SpriteFor(e);   // The art already shows the element.
                 }
             }
         }
