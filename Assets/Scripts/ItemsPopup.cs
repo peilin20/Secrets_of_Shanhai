@@ -127,7 +127,7 @@ public class ItemsPopup : MonoBehaviour
         lrt.anchorMin = Vector2.zero; lrt.anchorMax = Vector2.one;
         lrt.offsetMin = lrt.offsetMax = Vector2.zero;
         var t = label.GetComponent<Text>();
-        t.font = name ? name.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        t.font = name ? name.font : GameFont.Get();
         t.fontSize = 18;
         t.color = Color.white;
         t.alignment = TextAnchor.MiddleCenter;

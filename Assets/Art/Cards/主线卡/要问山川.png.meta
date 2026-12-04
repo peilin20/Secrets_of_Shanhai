@@ -3,8 +3,8 @@ guid: e55881e6b00c08a45a7fe1a12216ee84
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -5412910156287300836
-    second: image (1)_0
+      213: 6205845902079831677
+    second: "\u8981\u95EE\u5C71\u5DDD_0"
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,13 +115,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: image (1)_0
+      name: "\u8981\u95EE\u5C71\u5DDD_0"
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 1456
-        height: 816
+        width: 2752
+        height: 1536
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +130,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c1b246544ea71e4b0800000000000000
-      internalID: -5412910156287300836
+      spriteID: d7e284cc7f79f1650800000000000000
+      internalID: 6205845902079831677
       vertices: []
       indices: 
       edges: []

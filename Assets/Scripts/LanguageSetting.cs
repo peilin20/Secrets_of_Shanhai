@@ -91,21 +91,21 @@ public static class LanguageSetting
         return canvasGo;
     }
 
-    // The inkstone in the bottom-left corner, with "设置 / Settings" written over it. Small, so it stays clear of the cards.
+    // The gear icon in the top-right corner (Resources/UI/Settings.png), small and without text.
     static Button MakeIconButton(Transform parent)
     {
         var go = new GameObject("SettingsButton", typeof(RectTransform), typeof(Image), typeof(Button));
         go.transform.SetParent(parent, false);
         var rt = (RectTransform)go.transform;
-        rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.zero;
-        rt.anchoredPosition = new Vector2(16f, 12f);
-        rt.sizeDelta = new Vector2(96f, 96f);
+        rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.one;
+        rt.anchoredPosition = new Vector2(-24f, -20f);
+        rt.sizeDelta = new Vector2(52f, 52f);
         var image = go.GetComponent<Image>();
         var icon = Resources.Load<Sprite>("UI/Settings");
         if (icon) { image.sprite = icon; image.preserveAspect = true; }
         else image.color = new Color(0.15f, 0.12f, 0.1f, 0.75f);   // No picture: a plain dark square.
 
-        // Hover / press darken the inkstone clearly.
+        // Hover / press darken the icon clearly.
         var button = go.GetComponent<Button>();
         var colors = button.colors;
         colors.normalColor = Color.white;
@@ -114,19 +114,7 @@ public static class LanguageSetting
         colors.pressedColor = new Color(0.45f, 0.45f, 0.45f);
         colors.fadeDuration = 0.08f;
         button.colors = colors;
-
-        // "设置 / Settings" in white, written over the inkstone, with a dark outline so it reads on the green rim too.
-        var label = MakeLabel(go.transform, "settings.title", 20, Color.white);
-        var lrt = (RectTransform)label.transform;
-        lrt.offsetMin = new Vector2(-10f, 0f);   // A little wider than the icon, so "Settings" fits on one line.
-        lrt.offsetMax = new Vector2(10f, 0f);
-        label.horizontalOverflow = HorizontalWrapMode.Overflow;
-        label.fontStyle = FontStyle.Bold;
-        label.raycastTarget = false;
-        var outline = label.gameObject.AddComponent<Outline>();
-        outline.effectColor = new Color(0f, 0f, 0f, 0.85f);
-        outline.effectDistance = new Vector2(1.5f, -1.5f);
-        return go.GetComponent<Button>();
+        return button;
     }
 
     static Button MakeButton(Transform parent, string name, string key, Vector2 anchor, Vector2 position, Vector2 size,
@@ -152,7 +140,7 @@ public static class LanguageSetting
         lrt.anchorMax = Vector2.one;
         lrt.offsetMin = lrt.offsetMax = Vector2.zero;
         var t = label.GetComponent<Text>();
-        t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        t.font = GameFont.Get();
         t.fontSize = fontSize;
         t.alignment = TextAnchor.MiddleCenter;
         t.color = color;

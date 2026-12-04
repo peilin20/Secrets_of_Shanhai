@@ -66,7 +66,7 @@ public class FortuneSticks : MonoBehaviour
         sticks.numberText.text = "";
         sticks.SetStickY(sticks.hiddenY);
         canvas = canvas.rootCanvas;
-        var font = sticks.numberText ? sticks.numberText.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        var font = sticks.numberText ? sticks.numberText.font : GameFont.Get();
 
         // Dim layer over everything (it also blocks clicks on the rest of the screen).
         var overlay = new GameObject("FortuneAsk", typeof(RectTransform), typeof(Image));

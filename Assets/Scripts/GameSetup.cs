@@ -45,6 +45,8 @@ public class GameSetup : MonoBehaviour
     public SetupLayout layoutNoCard;     // Name and age: centred, no character card.
     public SetupLayout layoutWithCard;   // Element, background, class…: with the card on the left.
     public SpeciesPage speciesPage;      // The species step.
+    public ElementPage elementPage;
+    public DivinationPage divinationPage;   // The 占卜 paper (menu 山海秘闻 → 角色创建 → 把占卜页面放进场景); built by the game if empty.      // The main-element step (built with the default layout if empty).
     public Button randomCharacterButton; // 随机角色, bottom right.
     public Button choiceTemplate;        // Inactive; copied once per choice (the layout's grid sets the size).
     public RectTransform weaponRow;      // Shows the weapon cards a player just got (scale the row to size them).
@@ -115,6 +117,7 @@ public class GameSetup : MonoBehaviour
             while (!playerDone) yield return null;
         }
 
+        GiveStartingConsumables();
         UnityEngine.SceneManagement.SceneManager.LoadScene(nextScene);
     }
 
@@ -149,6 +152,11 @@ public class GameSetup : MonoBehaviour
         if (speciesPage && speciesPage.gameObject.activeSelf)
         {
             speciesPage.gameObject.SetActive(false);
+            layout.gameObject.SetActive(true);
+        }
+        if (elementPage && elementPage.gameObject.activeSelf)
+        {
+            elementPage.gameObject.SetActive(false);
             layout.gameObject.SetActive(true);
         }
         if (bigToken) Destroy(bigToken);
@@ -213,60 +221,33 @@ public class GameSetup : MonoBehaviour
 
                 case StepElement:
                 {
-                    // 4. Primary element.
-                    player.Refresh();
-                    ShowCard(true);
+                    // 4. Primary element: the tokens around the sun on the element page, or 占卜.
                     var elements = (Element[])System.Enum.GetValues(typeof(Element));
-                    int divineIndex = 6, randomIndex = 7;   // 5 elements, an empty cell, then 占卜 and 随机 on their own row.
-                    System.Func<List<string>> elementLabels = () =>
-                    {
-                        var labels = new List<string>();
-                        foreach (var e in elements) labels.Add(L.ElementName(e));
-                        labels.Add(null);
-                        labels.Add(L.T("setup.divine"));
-                        labels.Add(L.T("setup.random"));
-                        return labels;
-                    };
                     Element primary = elements[0];
                     string resultKey = null;
                     bool decided = false;
+                    int preselect = -1;   // After 占卜: the divined element is picked on the page, ready to confirm.
                     while (!decided && !goBack)
                     {
-                        yield return Choose(() => L.T("setup.chooseElement", player.playerName), elementLabels,
-                            i => i < elements.Length ? ElementToken.ColorFor(elements[i]) : PlainButton,
-                            i => i == divineIndex ? L.T("setup.divineHint") : i == randomIndex ? L.T("setup.randomHint") : "",
-                            intro: () => L.T("setup.elementIntro"));
+                        int choice = -2;
+                        yield return ChooseElementOnPage(player, c => choice = c, preselect);
+                        player.Refresh();
+                        ShowCard(true);
                         if (goBack) break;
-                        if (picked < elements.Length)
+                        if (choice >= 0)
                         {
-                            primary = elements[picked];
-                            decided = true;
-                        }
-                        else if (picked == randomIndex)
-                        {
-                            primary = elements[Random.Range(0, elements.Length)];
-                            resultKey = "setup.randomResult";
+                            primary = (Element)choice;
                             decided = true;
                         }
                         else
                         {
-                            // 占卜: ask for the birth date until it is a real date, or go back.
-                            string promptKey = "setup.birthPrompt";
-                            while (true)
-                            {
-                                yield return Choose(() => L.T(promptKey, player.playerName), () => new List<string> { L.T("setup.ok"), L.T("setup.back") },
-                                    i => PlainButton, i => "", () => new[] { L.T("setup.month"), L.T("setup.day") });
-                                if (goBack) { goBack = false; break; }   // 上一步 here: back to the element list.
-                                if (picked == 1) break;
-                                if (Divination.TryParseWithAge(currentAge, lastInputs[0], lastInputs[1], System.DateTime.Today, out var birth))
-                                {
-                                    primary = Divination.DayMaster(birth);
-                                    resultKey = "setup.divineResult";
-                                    decided = true;
-                                    break;
-                                }
-                                promptKey = "setup.badDate";
-                            }
+                            // 占卜: the divination paper (month and day; the result shows as soon as the date is real).
+                            bool divined = false;
+                            System.DateTime birth = default;
+                            yield return DivineOnPage(b => { divined = true; birth = b; });
+                            if (goBack) goBack = false;   // 上一步 here: back to the element list.
+                            else if (divined)
+                                preselect = (int)Divination.DayMaster(birth);   // Back to the page with it picked.
                         }
                     }
                     if (goBack) break;
@@ -350,7 +331,9 @@ public class GameSetup : MonoBehaviour
     }
 
     bool goBack;          // 上一步 was clicked: the step on screen ends and the one before it starts again.
-    Button backButton;    // 上一步, next to 随机角色 (made from that button).
+    [Tooltip("上一步. Leave empty: a copy of 随机角色 is made just to its left. Or drag a button from the scene here to place it yourself.")]
+    public Button backButton;
+    bool backButtonHooked;
 
     void ShowBackButton(bool show)
     {
@@ -363,7 +346,8 @@ public class GameSetup : MonoBehaviour
             var rt = (RectTransform)backButton.transform;
             rt.anchoredPosition = src.anchoredPosition - new Vector2(src.rect.width + 24f, 0f);
             backButton.onClick.RemoveAllListeners();
-            backButton.onClick.AddListener(() => { if (!playerDone) goBack = true; });
+            backButton.onClick.AddListener(OnBackClicked);
+            backButtonHooked = true;
             var label = backButton.GetComponentInChildren<Text>();
             if (label)
             {
@@ -373,8 +357,17 @@ public class GameSetup : MonoBehaviour
                 loc.Apply();
             }
         }
+        if (backButton && !backButtonHooked)
+        {
+            // A button placed in the scene: it goes back one step too.
+            backButtonHooked = true;
+            backButton.onClick.RemoveListener(OnBackClicked);
+            backButton.onClick.AddListener(OnBackClicked);
+        }
         if (backButton) backButton.gameObject.SetActive(show);
     }
+
+    void OnBackClicked() { if (!playerDone) goBack = true; }
 
     // 随机角色: the rest of this player is picked at random, then shown with 继续.
     IEnumerator RandomPlayer()
@@ -514,6 +507,181 @@ public class GameSetup : MonoBehaviour
         layout = next;
     }
 
+    // The main-element page: click a token to pick that element (its description shows on the right), then the
+    // confirm button (choice = its Element value); or 占卜 (choice = -1). 上一步 leaves with goBack set.
+    IEnumerator ChooseElementOnPage(CharacterCard player, System.Action<int> done, int preselect = -1)
+    {
+        ShowCard(false);
+        Clear(choiceRow, choiceTemplate.transform);
+        detailText.text = "";
+        if (!elementPage) elementPage = ElementPage.Build(screen.transform, speciesPage && speciesPage.title ? speciesPage.title.font : null);
+        var page = elementPage;
+        layout.gameObject.SetActive(false);
+        page.gameObject.SetActive(true);
+        page.transform.SetAsLastSibling();
+        // No 随机角色 on this page; 上一步 stays on top of it.
+        bool randomWasShown = randomCharacterButton && randomCharacterButton.gameObject.activeSelf;
+        if (randomCharacterButton) randomCharacterButton.gameObject.SetActive(false);
+        if (backButton && backButton.transform.parent == page.transform.parent) backButton.transform.SetAsLastSibling();
+
+        int chosen = -2, selected = -1, hovered = -1;
+        bool overDivine = false;
+        foreach (var entry in page.entries)
+        {
+            if (!entry.button) continue;
+            int e = (int)entry.element;
+            if (entry.image) ElementToken.ApplyLook(entry.image, entry.element);
+            var grow = entry.button.GetComponent<HoverGrow>();
+            if (grow)
+            {
+                grow.selected = false;
+                grow.onEnter = () => hovered = e;
+                grow.onExit = () => { if (hovered == e) hovered = -1; };
+            }
+            entry.button.onClick.RemoveAllListeners();
+            entry.button.onClick.AddListener(() =>
+            {
+                selected = e;
+                foreach (var other in page.entries)
+                {
+                    var g = other.button ? other.button.GetComponent<HoverGrow>() : null;
+                    if (g) g.selected = (int)other.element == e;
+                }
+            });
+        }
+        if (page.confirmButton)
+        {
+            page.confirmButton.onClick.RemoveAllListeners();
+            page.confirmButton.onClick.AddListener(() => { if (selected >= 0) chosen = selected; });
+        }
+        if (preselect >= 0)
+        {
+            // Coming back from 占卜: its element is already picked, with its description showing.
+            selected = preselect;
+            foreach (var other in page.entries)
+            {
+                var g = other.button ? other.button.GetComponent<HoverGrow>() : null;
+                if (g) g.selected = (int)other.element == preselect;
+            }
+        }
+        if (page.divineButton)
+        {
+            page.divineButton.onClick.RemoveAllListeners();
+            page.divineButton.onClick.AddListener(() => chosen = -1);
+            var hover = page.divineButton.GetComponent<HoverTint>();
+            if (!hover) hover = page.divineButton.gameObject.AddComponent<HoverTint>();
+            hover.target = null;
+            hover.onEnter = () => overDivine = true;
+            hover.onExit = () => overDivine = false;
+        }
+
+        // Texts follow the mouse, the pick and the language every frame.
+        while (chosen == -2 && !goBack)
+        {
+            if (page.title) page.title.text = L.T("setup.chooseElement", player.playerName);
+            if (page.intro) page.intro.text = L.T("setup.elementIntro");
+            if (page.divineText) page.divineText.text = L.T("setup.divine");
+            if (page.divineHint) page.divineHint.text = overDivine ? L.T("setup.divineHint") : "";
+            int shown = hovered >= 0 ? hovered : selected;
+            if (page.descPanel) page.descPanel.SetActive(shown >= 0);
+            if (page.descText && shown >= 0) page.descText.text = L.T("element.desc." + (Element)shown);
+            if (page.confirmButton) page.confirmButton.gameObject.SetActive(selected >= 0);
+            if (page.confirmText && selected >= 0) page.confirmText.text = L.T("setup.pickElement", L.ElementName((Element)selected));
+            yield return null;
+        }
+        page.gameObject.SetActive(false);
+        layout.gameObject.SetActive(true);
+        if (randomCharacterButton) randomCharacterButton.gameObject.SetActive(randomWasShown);
+        done(chosen);
+    }
+
+    // The 占卜 paper over the element page: type the birthday's month and day; the result line shows the element
+    // as soon as the date is real, and 确定 (or Enter) accepts it. 上一步 goes back to the element page.
+    IEnumerator DivineOnPage(System.Action<System.DateTime> done)
+    {
+        ShowCard(false);
+        Clear(choiceRow, choiceTemplate.transform);
+        detailText.text = "";
+        if (!divinationPage) divinationPage = DivinationPage.Build(screen.transform);
+        var page = divinationPage;
+        layout.gameObject.SetActive(false);
+        if (elementPage) elementPage.gameObject.SetActive(true);   // The landscape stays behind the paper.
+        page.gameObject.SetActive(true);
+        page.transform.SetAsLastSibling();
+        bool randomWasShown = randomCharacterButton && randomCharacterButton.gameObject.activeSelf;
+        if (randomCharacterButton) randomCharacterButton.gameObject.SetActive(false);
+        if (backButton && backButton.transform.parent == page.transform.parent) backButton.transform.SetAsLastSibling();
+
+        page.month.text = "";
+        page.day.text = "";
+        page.month.interactable = page.day.interactable = true;
+        page.month.ActivateInputField();
+        bool clicked = false;
+        page.confirmButton.onClick.RemoveAllListeners();
+        page.confirmButton.onClick.AddListener(() => clicked = true);
+
+        System.DateTime birth = default;
+        bool revealed = false;      // After 确定: the element is shown and the button becomes 继续.
+        float revealTime = 0f;
+        while (!goBack)
+        {
+            bool zh = L.Current != Language.English;
+            if (page.title) page.title.text = L.T("divine.title");
+            if (page.hint) page.hint.text = L.T("setup.divineHint");
+            if (page.confirmText) page.confirmText.text = revealed ? L.T("setup.continue") : L.T("setup.ok");
+            ((Text)page.month.placeholder).text = L.T("setup.month");
+            ((Text)page.day.placeholder).text = L.T("setup.day");
+            if (page.monthUnit) page.monthUnit.text = zh && page.month.text != "" ? "月" : "";
+            if (page.dayUnit) page.dayUnit.text = zh && page.day.text != "" ? "日" : "";
+
+            bool filled = page.month.text != "" && page.day.text != "";
+            bool valid = revealed || (filled && Divination.TryParseWithAge(currentAge, page.month.text, page.day.text, System.DateTime.Today, out birth));
+            if (page.result)
+            {
+                if (revealed)
+                {
+                    // The element fades in after 确定.
+                    var e = Divination.DayMaster(birth);
+                    page.result.text = L.T("divine.result", L.ElementName(e));
+                    var c = DivinationPage.ResultColor(e);
+                    float k = Mathf.Clamp01((Time.time - revealTime) / 0.6f);
+                    c.a = k;
+                    page.result.color = c;
+                    page.result.transform.localScale = Vector3.one * Mathf.Lerp(1.25f, 1f, 1f - (1f - k) * (1f - k));
+                }
+                else
+                {
+                    // Before 确定 only "占卜结果：……"; a wrong date says so.
+                    page.result.text = filled && !valid ? L.T("divine.badDate") : L.T("divine.result", zh ? "……" : "...");
+                    page.result.color = DivinationPage.Grey;
+                    page.result.transform.localScale = Vector3.one;
+                }
+            }
+            page.confirmButton.interactable = valid;
+
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            bool enter = kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame);
+            bool press = clicked || enter;
+            clicked = false;
+            // Enter in the month box moves on to the day box.
+            if (!revealed && enter && page.month.isFocused && page.month.text != "") page.day.ActivateInputField();
+            else if (press && valid)
+            {
+                if (revealed) break;   // 继续
+                revealed = true;       // 确定: show the result, the date can't be changed any more.
+                revealTime = Time.time;
+                page.month.interactable = page.day.interactable = false;
+            }
+            yield return null;
+        }
+        page.result.transform.localScale = Vector3.one;
+        page.gameObject.SetActive(false);
+        if (elementPage) elementPage.gameObject.SetActive(false);
+        layout.gameObject.SetActive(true);
+        if (randomCharacterButton) randomCharacterButton.gameObject.SetActive(randomWasShown);
+        if (!goBack) done(birth);
+    }
+
     // The four species as portraits: grey until the mouse is over one (its description shows under the row);
     // clicking one picks it (it stays in colour) and shows a confirm button. The page is laid out in the scene.
     IEnumerator ChooseSpecies(CharacterCard player)
@@ -650,6 +818,19 @@ public class GameSetup : MonoBehaviour
             int j = Random.Range(0, i + 1);
             (pile[i], pile[j]) = (pile[j], pile[i]);
         }
+    }
+
+    // Everyone starts the game (and the tutorial) with one random 消耗品 from the item pile, never a 特殊 one,
+    // so the first fights aren't too hard. Skipped for a player whose backpack is already full.
+    void GiveStartingConsumables()
+    {
+        foreach (var p in Party.players)
+        {
+            if (p.items.FindAll(x => x && !CharacterCard.IsEquipment(x)).Count >= CharacterCard.ItemSlots) continue;
+            var item = TakeFromPile(x => x && x.kind == ItemKind.Consumable && !x.special);
+            if (item) p.items.Add(item);
+        }
+        takenThisPlayer.Clear();
     }
 
     ItemData TakeFromPile(System.Predicate<ItemData> match)

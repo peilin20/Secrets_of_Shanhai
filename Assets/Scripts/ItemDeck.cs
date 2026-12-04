@@ -136,7 +136,7 @@ public class ItemDeck : MonoBehaviour
         lrt.anchorMax = Vector2.one;
         lrt.offsetMin = lrt.offsetMax = Vector2.zero;
         var text = label.GetComponent<Text>();
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        text.font = GameFont.Get();
         text.fontSize = 28;
         text.alignment = TextAnchor.MiddleCenter;
         text.color = Color.white;

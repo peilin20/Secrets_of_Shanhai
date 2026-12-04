@@ -87,7 +87,7 @@ public class ChoicePrompt : MonoBehaviour
         var card = FindFirstObjectByType<CharacterCard>();
         var canvas = card ? card.GetComponentInParent<Canvas>().rootCanvas : FindFirstObjectByType<Canvas>();
         if (!canvas) return null;
-        var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        var font = GameFont.Get();
 
         // Dims the whole screen so nothing else can be clicked.
         var dim = new GameObject("ChoicePrompt", typeof(RectTransform), typeof(Image));

@@ -44,6 +44,7 @@ public class EventCard : MonoBehaviour, IPointerClickHandler
             rt.SetParent(transform, false);
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
             rt.offsetMin = rt.offsetMax = Vector2.zero;
+            back.GetComponent<Image>().sprite = GetComponent<Image>().sprite;   // Same parchment as the card face, tinted.
             back.GetComponent<Image>().color = backColor;
             var outline = back.GetComponent<Outline>();
             outline.effectColor = new Color(0.85f, 0.7f, 0.4f);
@@ -54,7 +55,7 @@ public class EventCard : MonoBehaviour, IPointerClickHandler
             lrt.anchorMin = Vector2.zero; lrt.anchorMax = Vector2.one;
             lrt.offsetMin = lrt.offsetMax = Vector2.zero;
             var text = label.GetComponent<Text>();
-            text.font = titleText ? titleText.font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.font = titleText ? titleText.font : GameFont.Get();
             text.fontSize = 64;
             text.fontStyle = FontStyle.Bold;
             text.alignment = TextAnchor.MiddleCenter;
@@ -70,16 +71,20 @@ public class EventCard : MonoBehaviour, IPointerClickHandler
         }
     }
 
-    bool EarlierCardFaceDown()
+    // Events are played one at a time, left to right: a card can't be turned over while an earlier card is
+    // still face down, or while another event is face up but not finished yet (finished events leave the table).
+    bool MustWait()
     {
         var deck = FindFirstObjectByType<EventDeck>();
         if (!deck) return false;
+        bool earlier = true;
         foreach (var slot in deck.slots)
         {
-            if (slot == transform.parent) return false;
+            if (slot == transform.parent) { earlier = false; continue; }
             if (slot.childCount == 0) continue;
             var other = slot.GetChild(0).GetComponent<EventCard>();
-            if (other && other != this && other.FaceDown) return true;
+            if (!other || other == this) continue;
+            if (!other.FaceDown || earlier) return true;
         }
         return false;
     }
@@ -124,8 +129,8 @@ public class EventCard : MonoBehaviour, IPointerClickHandler
         if (flipping) return;
         if (FaceDown)
         {
-            // Cards are turned over in order: not while an earlier one is still face down (it shakes instead).
-            if (EarlierCardFaceDown()) StartCoroutine(Shake());
+            // Cards are turned over in order, one finished event at a time (otherwise it shakes instead).
+            if (MustWait()) StartCoroutine(Shake());
             else StartCoroutine(Flip());   // First click: turn it over.
             return;
         }

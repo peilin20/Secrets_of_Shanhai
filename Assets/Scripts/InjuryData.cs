@@ -11,7 +11,7 @@ public class InjuryData : ScriptableObject
     public int copiesInPile = 1;       // 总量
 
     [Header("Special")]
-    public bool special;               // e.g. 寻药者's 特殊负伤: no element, can't be removed by anything.
+    public bool special;               // e.g. 寻药者's 特殊负伤: no element, only 仙草 cures it.
     public string customTitle;
 
     [Header("English")]

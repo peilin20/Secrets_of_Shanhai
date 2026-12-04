@@ -28,6 +28,7 @@ MonoBehaviour:
   itemNameEn: Chiru
   descriptionEn: Baize only
   copiesInPile: 0
+  special: 1
   exclusiveTo: {fileID: 0}
   speciesOnly: 1
   exclusiveSpecies: 2

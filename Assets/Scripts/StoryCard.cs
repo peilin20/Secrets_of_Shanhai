@@ -16,6 +16,11 @@ public class StoryCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDra
     public Text nextStepText;
     public Button drawButton;
     public Text drawButtonText;
+    public Text chapterText;   // The red chapter stamp in the top-left corner (第一章 / Chapter 1).
+
+    [Header("Draw button colours")]
+    public Color drawColor = new Color32(0xA3, 0x3A, 0x2A, 0xFF);    // Before drawing.
+    public Color drawnColor = new Color32(0x7A, 0x6A, 0x55, 0xFF);   // After the events are drawn (已抽取事件卡).
 
     bool eventsDrawn;
 
@@ -24,8 +29,8 @@ public class StoryCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDra
 
     void OnLanguageChanged()
     {
+        Refresh();
         if (eventsDrawn && drawButtonText) drawButtonText.text = L.T("story.eventsDrawn");
-        else Refresh();
     }
 
     // The 下一步 line isn't shown: the game moves on by itself. The story text takes its room.
@@ -62,6 +67,7 @@ public class StoryCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDra
             eventsDrawn = true;
             drawButton.interactable = false;
             drawButtonText.text = L.T("story.eventsDrawn");
+            UpdateDrawLook();
         }
         else
         {
@@ -105,7 +111,10 @@ public class StoryCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDra
         Vector2 slotCenter = slotRect.localPosition;
         Vector2 half = slotRect.rect.size * 0.5f;
         if (Mathf.Abs(center.x - slotCenter.x) <= half.x && Mathf.Abs(center.y - slotCenter.y) <= half.y)
+        {
             transform.localPosition = slotRect.localPosition;
+            transform.localRotation = slotRect.localRotation;   // Takes the slot's tilt.
+        }
     }
 
     public void SetStory(StoryData data)
@@ -145,7 +154,8 @@ public class StoryCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDra
     // --- Turning a main story card: the moment every player gets 1 primary token ---
 
     [Header("Animation")]
-    public bool dealOnStart = true;    // The game's first main story card is dealt onto the table when the scene starts.
+    public bool dealOnStart = true;
+    public bool playIntro = true;      // Each new main story card first plays full screen: its picture, then its text paragraph by paragraph.    // The game's first main story card is dealt onto the table when the scene starts.
     public float dealTime = 0.7f;
     public float flipTime = 0.25f;
 
@@ -155,18 +165,19 @@ public class StoryCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDra
         var rt = (RectTransform)transform;
         Vector2 target = rt.anchoredPosition;
         Vector3 scale = rt.localScale;
+        float tilt = rt.localEulerAngles.z;   // The card's own tilt on the table.
         Vector2 start = target + new Vector2(0f, 1100f);
         for (float t = 0f; t < dealTime; t += Time.deltaTime)
         {
             float k = Mathf.SmoothStep(0f, 1f, t / dealTime);
             rt.anchoredPosition = Vector2.Lerp(start, target, k);
             rt.localScale = new Vector3(scale.x * Mathf.Abs(Mathf.Cos((1f - k) * Mathf.PI)), scale.y, scale.z) * Mathf.Lerp(0.5f, 1f, k);
-            rt.localEulerAngles = new Vector3(0f, 0f, Mathf.Lerp(-12f, 0f, k));
+            rt.localEulerAngles = new Vector3(0f, 0f, Mathf.LerpAngle(tilt - 12f, tilt, k));
             yield return null;
         }
         rt.anchoredPosition = target;
         rt.localScale = scale;
-        rt.localEulerAngles = Vector3.zero;
+        rt.localEulerAngles = new Vector3(0f, 0f, tilt);
         yield return OnNewStory(false);
     }
 
@@ -194,6 +205,10 @@ public class StoryCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDra
     // On later cards, the 负伤 that heal on reaching the next main story card are settled too.
     System.Collections.IEnumerator OnNewStory(bool reachedNext)
     {
+        // First the full-screen story scene (picture + subtitles); back on the table afterwards.
+        if (playIntro && story)
+            yield return StoryIntro.Play(story, GetComponentInParent<Canvas>(), chapterText ? chapterText.text : "");
+
         var injuries = InjuryDeck.Find();
         var prefab = injuries ? injuries.tokenPrefab : null;
         if (prefab)
@@ -229,7 +244,9 @@ public class StoryCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDra
     public void Refresh()
     {
         if (!story) return;
-        if (titleText) titleText.text = story.number + " " + story.Title;
+        if (titleText) titleText.text = story.Title;
+        if (chapterText) chapterText.text = L.Current == Language.English
+            ? L.T("story.chapter", story.number) : L.T("story.chapter", ChineseNumber(story.number));
         if (storyImage)
         {
             // Crops to fill the frame instead of stretching.
@@ -252,6 +269,23 @@ public class StoryCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDra
             if (Application.isPlaying) drawButton.gameObject.SetActive(n > 0);
             if (drawButtonText && !eventsDrawn)
                 drawButtonText.text = n == 1 ? L.T("story.drawEvent") : L.T("story.drawEvents", n);
+            UpdateDrawLook();
         }
+    }
+
+    // Red before drawing, grey once the events are drawn.
+    void UpdateDrawLook()
+    {
+        if (drawButton && drawButton.targetGraphic) drawButton.targetGraphic.color = eventsDrawn ? drawnColor : drawColor;
+    }
+
+    // 1 -> 一, 12 -> 十二, 25 -> 二十五 (for the chapter stamp).
+    static string ChineseNumber(int n)
+    {
+        const string d = "零一二三四五六七八九";
+        if (n <= 0 || n >= 100) return n.ToString();
+        if (n < 10) return d[n].ToString();
+        int tens = n / 10, ones = n % 10;
+        return (tens > 1 ? d[tens].ToString() : "") + "十" + (ones > 0 ? d[ones].ToString() : "");
     }
 }

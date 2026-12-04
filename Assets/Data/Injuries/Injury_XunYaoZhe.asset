@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InjuryData
   difficulty: 
   element: 0
-  effect: "\u5BFB\u836F\u8005\u5F00\u5C40\u643A\u5E26\u3002\u65E0\u6CD5\u53BB\u9664\uFF0C\u4F46\u53EF\u4EE5\u7528\u66FF\u4F24\u7B26\u8F6C\u79FB\uFF08\u6D88\u8017\u4EFB\u610F 1 \u679A token\uFF09\u3002"
+  effect: "\u5BFB\u836F\u8005\u5F00\u5C40\u643A\u5E26\u3002\u53EA\u80FD\u88AB\u4ED9\u8349\u6CBB\u6108\uFF0C\u6CBB\u6108\u65F6\u83B7\u5F9710\u4E3B\u5C5E\u6027token\u3002\u65E0\u6CD5\u7528\u66FF\u4F24\u7B26\u8F6C\u79FB\u3002"
   copiesInPile: 0
   special: 1
   customTitle: "\u7279\u6B8A\u8D1F\u4F24"
   customTitleEn: "Special Injury"
-  effectEn: "Herb Seekers start with this. It can't be removed, but it can be moved with the Wound-Transfer Talisman (costs any 1 token)."
+  effectEn: "Herb Seekers start with this. Only Immortal Herb can cure it; curing it gives 10 main-element tokens. The Wound-Transfer Talisman can't move it."

@@ -248,6 +248,7 @@ public class SocialPanel : MonoBehaviour
                     DestroyImmediate(mb);
             copy.AddComponent<CanvasGroup>().blocksRaycasts = false;
             var crt = (RectTransform)copy.transform;
+            crt.localRotation = Quaternion.identity;   // The tilt belongs to the table slot, not the card.
             crt.anchorMin = crt.anchorMax = crt.pivot = new Vector2(0.5f, 0.5f);
             crt.anchoredPosition = Vector2.zero;
             crt.localScale = Vector3.one * fieldCardScale;
@@ -515,7 +516,7 @@ public class SocialPanel : MonoBehaviour
         if (itemDetailText) itemDetailText.gameObject.SetActive(false);   // The cards say what they do.
         if (!viewed || !players.Contains(viewed)) viewed = speaker ? speaker : (players.Count > 0 ? players[0] : null);
         BackpackView.HideLabel(itemRow);
-        HandPiles.For(itemRow).Build(players, HandOf, viewed, ViewBackpack, e => ShowCardZoom(e.item),
+        HandPiles.For(itemRow).Build(players, HandOf, viewed, ViewBackpack, e => ShowCardZoom(e.item, e.injury),
                                      itemCardPrefab, itemCardScale, pickButtonTemplate, itemEntryTemplate.transform);
         RefreshInteractable();
     }
@@ -558,7 +559,7 @@ public class SocialPanel : MonoBehaviour
             if (player != speaker) return L.T("why.speakerEquip");
             if (item.mechanic == ItemMechanic.Escape) return CombatPanel.TokensOf(player).Count >= 3 ? null : L.T("why.need3");
             foreach (var injury in player.injuries)
-                if (injury && (injury.special ? CombatPanel.TokensOf(player).Count > 0 : CombatPanel.Count(player, injury.element) > 0)) return null;
+                if (injury && !injury.special && CombatPanel.Count(player, injury.element) > 0) return null;
             return L.T("why.noTransfer");
         }
         switch (item.mechanic)
@@ -721,8 +722,8 @@ public class SocialPanel : MonoBehaviour
         {
             var movable = new List<int>();
             for (int i = 0; i < player.injuries.Count; i++)
-                if (player.injuries[i] && (player.injuries[i].special ? CombatPanel.TokensOf(player).Count > 0
-                    : CombatPanel.Count(player, player.injuries[i].element) > 0)) movable.Add(i);
+                if (player.injuries[i] && !player.injuries[i].special   // 特殊负伤 can't be moved.
+                    && CombatPanel.Count(player, player.injuries[i].element) > 0) movable.Add(i);
             if (movable.Count == 0) break;
 
             var cards = new List<InjuryData>();
@@ -960,9 +961,9 @@ public class SocialPanel : MonoBehaviour
     }
 
     // Shows a big copy of the item card over the window; a click anywhere closes it.
-    void ShowCardZoom(ItemData item)
+    void ShowCardZoom(ItemData item, InjuryData injury = null)
     {
-        if (!item) return;
+        if (!item && !injury) return;
         if (!cardZoom)
         {
             cardZoom = new GameObject("CardZoom", typeof(RectTransform), typeof(Image), typeof(Button));
@@ -992,7 +993,7 @@ public class SocialPanel : MonoBehaviour
         }
         CombatPanel.Clear(cardZoom.transform, cardZoom.transform.Find("Hint"));
         var card = Instantiate(itemCardPrefab, cardZoom.transform);
-        card.SetItem(item);
+        if (injury) card.SetInjury(injury); else card.SetItem(item);
         card.draggable = false;
         card.onClick = c => cardZoom.SetActive(false);
         CombatPanel.Place(card.transform, zoomCardScale);

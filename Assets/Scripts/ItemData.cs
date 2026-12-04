@@ -77,6 +77,7 @@ public class ItemData : ScriptableObject
 
     [Header("Pile and class")]
     public int copiesInPile = 1;      // 总量: how many of this card go into the item pile
+    public bool special;              // 特殊（无法随机抽到）: never handed out at random (e.g. the starting item)
     public ClassData exclusiveTo;     // 专属: only this class can hold or equip it (empty = anyone)
     public bool speciesOnly;          // 专属 to a species instead (赤鱬: 白泽专属)
     public Species exclusiveSpecies;

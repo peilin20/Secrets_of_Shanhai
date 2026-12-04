@@ -2,13 +2,14 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 
 // Lets a character card be dragged around the table (never off it).
-// Dropped over a character slot, it snaps in; if another card is there, the two swap places.
+// Dropped over a character slot, it snaps in (and takes the slot's tilt); if another card is there, the two swap places.
 [RequireComponent(typeof(RectTransform))]
 public class DraggableCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
     RectTransform rectTransform;
     Canvas canvas;
     Vector3 dragStartPosition;
+    Quaternion dragStartRotation;
 
     void Awake()
     {
@@ -16,9 +17,17 @@ public class DraggableCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
         canvas = GetComponentInParent<Canvas>();
     }
 
+    // The card itself is straight; on the table it takes the tilt of the slot it sits in.
+    void Start()
+    {
+        foreach (var slot in FindObjectsByType<CharacterSlot>(FindObjectsInactive.Exclude))
+            if (slot.Contains(transform.position)) { transform.rotation = slot.transform.rotation; break; }
+    }
+
     public void OnBeginDrag(PointerEventData eventData)
     {
         dragStartPosition = transform.position;
+        dragStartRotation = transform.rotation;
         // Draw the dragged card on top of the others.
         transform.SetAsLastSibling();
     }
@@ -40,9 +49,13 @@ public class DraggableCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEn
             foreach (var other in FindObjectsByType<DraggableCard>(FindObjectsInactive.Exclude))
             {
                 if (other != this && slot.Contains(other.transform.position))
+                {
                     other.transform.position = dragStartPosition;
+                    other.transform.rotation = dragStartRotation;
+                }
             }
             transform.position = slot.transform.position;
+            transform.rotation = slot.transform.rotation;   // Takes the slot's tilt.
             return;
         }
     }

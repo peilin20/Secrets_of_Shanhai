@@ -50,7 +50,7 @@ public class TutorialController : MonoBehaviour
 
     IEnumerator Start()
     {
-        font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        font = GameFont.Get();
         yield return null;   // Let the cards load the party and lay themselves out first.
         // As in the game, everyone starts with 1 primary token from the first main story card.
         // (The story card's own deal animation is off in this scene: the tutorial explains it instead.)
@@ -85,7 +85,6 @@ public class TutorialController : MonoBehaviour
         var card = cards.Count > 0 ? cards[0] : null;
         RectTransform Rt(Component c) => c ? (RectTransform)c.transform : null;
         var story = FindFirstObjectByType<StoryCard>();
-        var itemDeck = FindFirstObjectByType<ItemDeck>();
         var eventDeck = FindFirstObjectByType<EventDeck>();
         var fortune = FindFirstObjectByType<FortuneSticks>();
         RectTransform Find(string name) { var t = tableCanvas ? tableCanvas.transform.Find(name) : null; return t as RectTransform; }
@@ -100,7 +99,6 @@ public class TutorialController : MonoBehaviour
             new Step { key = "tut.backpack", target = () => card && card.itemsButton ? (RectTransform)card.itemsButton.transform : Rt(card) },
             new Step { key = "tut.story", target = () => Rt(story) },
             new Step { key = "tut.eventSlots", targets = () => eventDeck ? new List<RectTransform>(eventDeck.slots) : new List<RectTransform>() },
-            new Step { key = "tut.itemPile", target = () => Rt(itemDeck) },
             new Step { key = "tut.eventPile", target = () => Rt(eventDeck) },
             new Step { key = "tut.tokenLibrary", target = () => Find("TokenLibrary") },
             new Step { key = "tut.fortune", target = () => Rt(fortune), clickToContinue = () => fortune ? fortune.boxButton : null },

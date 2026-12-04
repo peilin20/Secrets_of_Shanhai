@@ -294,7 +294,8 @@ public class CharacterCard : MonoBehaviour, IPointerClickHandler
             // Full-body portraits: keep the top of the picture (the face) in the frame, crop the rest below.
             portraitImage.rectTransform.pivot = new Vector2(0.5f, 1f);
         }
-        if (speciesText) speciesText.text = L.T("card.species") + L.SpeciesName(species) + (characterClass ? "   " + L.T("card.class") + characterClass.Name : "");
+        // "白泽 · 散人" / "Baize · Ranger"
+        if (speciesText) speciesText.text = L.SpeciesName(species) + (characterClass ? " · " + characterClass.Name : "");
         if (elementText) elementText.text = L.T("card.element") + (elementChosen ? L.ElementName(primaryElement) : "—");
         if (elementBadge) elementBadge.enabled = elementChosen;
         if (elementBadgeText) elementBadgeText.enabled = elementChosen;

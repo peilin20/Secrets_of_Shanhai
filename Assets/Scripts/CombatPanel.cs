@@ -270,6 +270,7 @@ public class CombatPanel : MonoBehaviour
             var group = copy.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
             var crt = (RectTransform)copy.transform;
+            crt.localRotation = Quaternion.identity;   // The tilt belongs to the table slot, not the card.
             crt.anchorMin = crt.anchorMax = crt.pivot = new Vector2(0.5f, 0.5f);
             crt.anchoredPosition = Vector2.zero;
             crt.localScale = Vector3.one * fieldCardScale;
@@ -340,7 +341,7 @@ public class CombatPanel : MonoBehaviour
         if (itemDetailText) itemDetailText.gameObject.SetActive(false);   // The cards say what they do.
         if (!viewed || !players.Contains(viewed)) viewed = fighter ? fighter : (players.Count > 0 ? players[0] : null);
         BackpackView.HideLabel(itemRow);
-        HandPiles.For(itemRow).Build(players, HandOf, viewed, ViewBackpack, e => ShowCardZoom(e.item),
+        HandPiles.For(itemRow).Build(players, HandOf, viewed, ViewBackpack, e => ShowCardZoom(e.item, e.injury),
                                      itemCardPrefab, itemCardScale, pickButtonTemplate, itemEntryTemplate.transform);
         RefreshInteractable();
     }
@@ -384,9 +385,9 @@ public class CombatPanel : MonoBehaviour
     }
 
     // Shows a big copy of the item card over the window; a click anywhere closes it.
-    void ShowCardZoom(ItemData item)
+    void ShowCardZoom(ItemData item, InjuryData injury = null)
     {
-        if (!item) return;
+        if (!item && !injury) return;
         if (!cardZoom)
         {
             cardZoom = new GameObject("CardZoom", typeof(RectTransform), typeof(Image), typeof(Button));
@@ -416,7 +417,7 @@ public class CombatPanel : MonoBehaviour
         }
         Clear(cardZoom.transform, cardZoom.transform.Find("Hint"));
         var card = Instantiate(itemCardPrefab, cardZoom.transform);
-        card.SetItem(item);
+        if (injury) card.SetInjury(injury); else card.SetItem(item);
         card.draggable = false;
         card.onClick = c => cardZoom.SetActive(false);
         Place(card.transform, zoomCardScale);
@@ -708,7 +709,7 @@ public class CombatPanel : MonoBehaviour
         {
             var movable = new List<int>();
             for (int i = 0; i < player.injuries.Count; i++)
-                if (player.injuries[i].special ? TokensOf(player).Count > 0 : Count(player, player.injuries[i].element) > 0) movable.Add(i);
+                if (!player.injuries[i].special && Count(player, player.injuries[i].element) > 0) movable.Add(i);   // 特殊负伤 can't be moved.
             if (movable.Count == 0) break;
 
             var cards = new List<InjuryData>();
@@ -1400,6 +1401,7 @@ public class CombatPanel : MonoBehaviour
         var rt = (RectTransform)card;
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = Vector2.zero;
+        rt.localRotation = Quaternion.identity;
         rt.localScale = Vector3.one * scale;
     }
 

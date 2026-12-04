@@ -30,6 +30,7 @@ MonoBehaviour:
   itemNameEn: Some Coins
   descriptionEn: Three strings of copper coins. Give them away in a social encounter to win someone over, or break them apart and throw them at people like bits of metal.
   copiesInPile: 3
+  special: 1
   exclusiveTo: {fileID: 0}
   speciesOnly: 0
   exclusiveSpecies: 0

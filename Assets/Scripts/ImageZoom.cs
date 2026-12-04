@@ -75,7 +75,7 @@ public class ImageZoom : MonoBehaviour, IPointerClickHandler
             hrt.anchoredPosition = new Vector2(0f, 20f);
             hrt.sizeDelta = new Vector2(0f, 40f);
             var t = hint.GetComponent<Text>();
-            t.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            t.font = GameFont.Get();
             t.fontSize = 24;
             t.color = new Color(1f, 1f, 1f, 0.7f);
             t.alignment = TextAnchor.MiddleCenter;

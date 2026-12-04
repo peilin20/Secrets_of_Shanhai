@@ -410,7 +410,8 @@ public class InjuryDeck : MonoBehaviour
     public IEnumerator UseHealItem(CharacterCard p, int slot, System.Action done)
     {
         var item = p.items[slot];
-        var removable = p.injuries.FindAll(x => x && !x.special);   // 特殊负伤 can't be removed.
+        // 特殊负伤 (寻药者) can only be cured by 仙草.
+        var removable = p.injuries.FindAll(x => x && (!x.special || item.mechanic == ItemMechanic.Panacea));
         // 伤药 names the elements it heals ("消除1金或土属性负伤牌"); one with none named heals any.
         if (item.mechanic == ItemMechanic.Salve)
         {
@@ -446,6 +447,14 @@ public class InjuryDeck : MonoBehaviour
             foreach (var injury in removable)
             {
                 p.injuries.Remove(injury);
+                if (injury.special)
+                {
+                    // 寻药人负伤 (数值表): cured only by 仙草, which gives 10 main-element tokens.
+                    int got = 0;
+                    for (int i = 0; i < 10; i++) got += p.GainToken(p.primaryElement, tokenPrefab);
+                    lines.Add(L.Live(() => L.T("inj.healed", p.playerName, injury.Title, item.Name) + (got > 0 ? L.T("inj.healTokens", got, L.ElementName(p.primaryElement)) : "")));
+                    continue;
+                }
                 int n = p.GainToken(injury.element, tokenPrefab);
                 lines.Add(L.Live(() => L.T("inj.healed", p.playerName, injury.Title, item.Name) + (n > 0 ? L.T("inj.healTokens", 1, L.ElementName(injury.element)) : "")));
             }

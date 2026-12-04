@@ -28,6 +28,7 @@ MonoBehaviour:
   itemNameEn: Immortal Herb
   descriptionEn: None
   copiesInPile: 0
+  special: 1
   exclusiveTo: {fileID: 0}
   speciesOnly: 0
   exclusiveSpecies: 0
